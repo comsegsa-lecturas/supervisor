@@ -275,6 +275,32 @@
     $('lista').querySelectorAll('.it').forEach(el => el.onclick = () => detalle(DATOS.lectores[+el.dataset.i]));
   }
 
+  /* ---------- Mensaje de WhatsApp ---------- */
+  const APPS = { 'Check List de moto y EPP':'https://comsegsa-lecturas.github.io/checklist/', 'ASST':'https://comsegsa-lecturas.github.io/asst/' };
+  function mensajeWA(l, e, falta){
+    const nom = l.n.split(' ')[0], f = fechaBonita(DATOS.fecha);
+    const pend = [!e.ck && 'Check List de moto y EPP', !e.as && 'ASST'].filter(Boolean);
+    let t = 'Hola ' + nom + ', buen día.';
+    if (pend.length) {
+      t += DATOS.hoy ? '\nHoy ' + f + ' todavía no aparece registrado tu:' : '\nEl ' + f + ' no aparece registrado tu:';
+      pend.forEach(p => t += '\n• ' + p);
+      if (DATOS.hoy) {
+        t += '\n\nPor favor llénalo' + (pend.length > 1 ? 's' : '') + ' antes de salir a ruta:';
+        pend.forEach(p => t += '\n' + p + ': ' + APPS[p]);
+      } else t += '\n\n¿Me puedes indicar qué pasó?';
+    }
+    const fuentes = [['Check List de moto y EPP', l.ck], ['ASST', l.as]]
+      .map(([nomF, regs]) => [nomF, (regs||[]).filter(x => x.a.length)]).filter(x => x[1].length);
+    fuentes.forEach(([nomF, regs], i) => {
+      const ini = i === 0 ? (pend.length ? '\n\nAdemás, en tu ' : '\nEn tu ') : '\n\nEn tu ';
+      t += ini + nomF + ' de las ' + regs.map(x => x.h).join(' y ') + ' reportaste:';
+      [...new Set([].concat(...regs.map(x => x.a)))].forEach(a => t += '\n⚠ ' + a);
+    });
+    if (fuentes.length) t += '\n¿Cómo estás? ¿Ya se resolvió?';
+    if (!pend.length && !e.al.length) t += '\nGracias por enviar tu Check List y ASST' + (DATOS.hoy ? ' de hoy.' : ' del ' + f + '.') + ' Trabaja seguro.';
+    return t + '\n\nSupervisión COMSEGSA';
+  }
+
   /* ---------- Detalle ---------- */
   function detalle(l){
     const e = estado(l), falta = [!e.ck && 'Check List', !e.as && 'ASST'].filter(Boolean);
@@ -293,10 +319,7 @@
     h += '</div>';
     if (l.t) {
       const tel = l.t.length === 8 ? '502' + l.t : l.t;
-      const nom = l.n.split(' ')[0];
-      const txt = falta.length && DATOS.hoy
-        ? 'Hola '+nom+', te recuerdo que hoy todavía no has enviado tu '+falta.join(' y ')+'. Por favor llénalo antes de salir a ruta. Gracias.'
-        : e.al.length ? 'Hola '+nom+', vi que reportaste: '+e.al.join(', ')+'. ¿Me puedes contar cómo estás y qué pasó?' : 'Hola '+nom+', ';
+      const txt = mensajeWA(l, e, falta);
       h += '<div class="acc"><a class="wa" href="https://wa.me/'+tel+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">💬 WhatsApp</a><a class="tel" href="tel:+'+tel+'">📞 Llamar</a></div>';
     } else if (!l.fuera) {
       h += '<p style="font-size:12.5px;color:var(--t2);margin:6px 0 0">Sin teléfono en la lista LECTORES.</p>';
