@@ -587,7 +587,7 @@
   $('mDia').onclick = () => ponModo('dia');
   $('mForm').onclick = () => ponModo('form');
   $('mErr').onclick = () => ponModo('err');
-  function infoForm(){ if (FD) $('actInfo').textContent = 'Formaciones · actualizado a las ' + FD.hora; }
+  function infoForm(){ if (FD && MODO === 'form') $('actInfo').textContent = 'Formaciones · actualizado a las ' + FD.hora; }
 
   function cargarForm(forzar){
     $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
@@ -598,7 +598,10 @@
       sel.value = prev; if (sel.selectedIndex < 0) sel.value = '';
       infoForm(); pintarForm();
       if (forzar) toast('✓ Formaciones actualizadas');
-    }).catch(e => toast('⚠ ' + e.message, 5000))
+    }).catch(e => {
+      const msg = /Acción no válida/.test(e.message) ? 'Falta publicar la versión nueva del Apps Script del Portal del Lector (hoja Formaciones COMSEGSA).' : e.message;
+      $('flista').innerHTML = '<div class="vacio">⚠ ' + esc(msg) + '</div>'; toast('⚠ ' + msg, 6000);
+    })
       .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
   }
   $('fForm').onchange = () => { LS.set('sup_form', $('fForm').value); pintarForm(); };
@@ -858,7 +861,7 @@
   $('ePer').onchange = () => { LS.set('sup_eper', $('ePer').value); verPer(); cargarErr(false); };
   $('eMes').onchange = () => cargarErr(false);
   $('eDia').onchange = () => cargarErr(false);
-  function infoErr(){ if (ED) $('actInfo').textContent = 'Errores · ' + ED.per.txt + ' · actualizado a las ' + ED.hora; }
+  function infoErr(){ if (ED && MODO === 'err') $('actInfo').textContent = 'Errores · ' + ED.per.txt + ' · actualizado a las ' + ED.hora; }
 
   function cargarErr(forzar){
     const p = periodo();
@@ -866,7 +869,7 @@
     api('errores', [PIN, p.desde, p.hasta]).then(d => {
       ED = d; ED.per = p; infoErr(); pintarErr();
       if (forzar) toast('✓ Reportes actualizados');
-    }).catch(e => toast('⚠ ' + e.message, 5000))
+    }).catch(e => { $('elista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + '</div>'; toast('⚠ ' + e.message, 5000); })
       .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
   }
 
