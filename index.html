@@ -394,7 +394,10 @@
       if (compartir && navigator.canShare && navigator.canShare({ files: [archivo] })) {
         const texto = textoPdf();
         try { navigator.clipboard && navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
-        try { await navigator.share({ files: [archivo], title: nombre.replace('.pdf',''), text: texto }); }
+        try {
+          await navigator.share({ files: [archivo], title: nombre.replace('.pdf',''), text: texto });
+          toast('📋 El mensaje de resumen quedó copiado. En el chat de WhatsApp mantén presionado y toca «Pegar».', 7000);
+        }
         catch (e) { if (e.name !== 'AbortError') throw e; }
       } else {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
