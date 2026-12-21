@@ -26,6 +26,7 @@
   .moquien{font-size:12.5px;margin-top:5px;color:var(--t2)}.moquien.ok{color:#0B6B3D}.moquien.no{color:#B00000}
   .moniv{border-radius:10px;padding:7px 10px;margin-top:8px;font-size:13px;font-weight:800}
   .moniv.grande{font-size:15px;padding:11px 12px}.moniv small{display:block;font-weight:600;font-size:12px;opacity:.95;margin-top:2px}
+  select.momal{border-color:#E60000;color:#B00000;background:#FFF5F5;font-weight:700}
   .moayuda{font-size:12.5px;color:var(--t2);margin:0 0 10px}
   .gIng{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .gIng svg{display:block}
@@ -1751,19 +1752,55 @@
      ========================================================= */
   let MD = null, MFILTRO = 'falta', MDIA = '', MO = null;
   const MO_NIV = {
-    S: { t: 'SUSPENSIÓN DE LABORES', c: '#E60000', bg: '#FFE0E0', tx: '#B00000', ico: '⛔', msg: 'Llanta en 2/32 o menos: suspender labores hasta cambiar la llanta.' },
-    U: { t: 'URGENTE', c: '#C2410C', bg: '#FFE8DB', tx: '#9A3412', ico: '🚨', msg: 'Llanta en 3/32: el cambio de llanta es urgente.' },
-    A: { t: 'ALERTA', c: '#D97A00', bg: '#FFF1DC', tx: '#8A4B00', ico: '⚠️', msg: 'Llanta en 4/32: programar el cambio de llanta.' },
-    B: { t: 'BUEN ESTADO', c: '#1E9E55', bg: '#E6F5EC', tx: '#0B6B3D', ico: '✅', msg: 'Llantas en buen estado.' }
+    S: { t: 'SUSPENSIÓN DE LABORES', c: '#E60000', bg: '#FFE0E0', tx: '#B00000', ico: '⛔', msg: 'No debe salir a campo hasta corregir lo marcado en rojo.' },
+    U: { t: 'URGENTE', c: '#C2410C', bg: '#FFE8DB', tx: '#9A3412', ico: '🚨', msg: 'Corregir de inmediato lo marcado en rojo.' },
+    A: { t: 'ALERTA', c: '#D97A00', bg: '#FFF1DC', tx: '#8A4B00', ico: '⚠️', msg: 'Programar la corrección de lo marcado en rojo.' },
+    B: { t: 'BUEN ESTADO', c: '#1E9E55', bg: '#E6F5EC', tx: '#0B6B3D', ico: '✅', msg: 'Todo en buen estado.' }
   };
+  const MO_LL_MSG = { S: 'Llanta en 2/32 o menos: suspender labores hasta cambiar la llanta.', U: 'Llanta en 3/32: el cambio de llanta es urgente.', A: 'Llanta en 4/32: programar el cambio de llanta.', B: 'Llantas en buen estado.' };
   const MO_ORDEN = { S: 0, U: 1, A: 2, B: 3 };
   const nivL = x => x <= 2 ? 'S' : x === 3 ? 'U' : x === 4 ? 'A' : 'B';
   const nivMoto = (d, t) => nivL(Math.min(d, t));
+  /* Nivel de cada respuesta (lo que no aparece = buen estado). Debe coincidir con REGLAS_MO del Apps Script. */
+  const REGLAS_MO = {
+    neb: { '1 EN BUEN ESTADO': 'S', '2 EN MAL ESTADO': 'S', 'NO TIENE NEBLINERAS': 'S', '1 EN BUEN ESTADO Y 1 DAÑADA': 'S', 'AMBAS DAÑADAS': 'S' },
+    cha: { 'MAL ESTADO': 'U', 'SIN ROTULACIÓN': 'U', 'OTRO TIPO DE CHALECO': 'A', 'NO CARGA CHALECO': 'S', 'NO TIENE': 'S', 'REGULAR (DESGASTADO)': 'A' },
+    cm: { 'NO CARGA CASCO': 'S' },
+    cc: { 'CIERRE DAÑADO (NO ASEGURA)': 'S' },
+    cv: { 'RAYADA': 'A', 'QUEBRADA': 'U', 'NO TIENE': 'U' },
+    ci: { 'REGULAR': 'A', 'MAL ESTADO': 'U' },
+    cp: { 'SI, PERO EL STICKER ESTÁ EN MAL ESTADO': 'A', 'NO ESTÁ ROTULADO': 'U' },
+    ct: { 'NO, LE QUEDA GRANDE': 'U', 'NO, LE QUEDA PEQUEÑO': 'U' }
+  };
+  /* Días para corregir (0 = inmediato, el mismo día). Lo que no aparece = 2 días. Debe coincidir con PLAZO_MO del Apps Script. */
+  const PLAZO_MO = {
+    neb: { '*': 0 },
+    cha: { 'MAL ESTADO': 0, 'NO CARGA CHALECO': 0, 'NO TIENE': 0, 'SIN ROTULACIÓN': 2, 'OTRO TIPO DE CHALECO': 2, 'REGULAR (DESGASTADO)': 2 },
+    cm: { 'NO CARGA CASCO': 0 }, cc: { 'CIERRE DAÑADO (NO ASEGURA)': 0 }
+  };
+  const plazoMo = (k, x) => { if (k === 'd' || k === 't') return +x <= 3 ? 0 : 2; const p = PLAZO_MO[k] || {}, v = String(x || '').trim().toUpperCase(); return v in p ? p[v] : ('*' in p ? p['*'] : 2); };
+  const sumaDias = (f, n) => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const plazoTxt = h => h.p ? 'plazo ' + h.p + ' días · hasta ' + fechaBonita(h.lim) : 'corregir el mismo día';
+  const CAMPOS_MO = { d: 'Llanta delantera', t: 'Llanta trasera', neb: 'Neblineras', cha: 'Chaleco', cm: 'Casco', cc: 'Cierre del casco', cv: 'Visera del casco', ci: 'Interior del casco', cp: 'Rotulación placa (casco)', ct: 'Talla del casco' };
+  const nivR = (k, x) => (REGLAS_MO[k] || {})[String(x || '').trim().toUpperCase()] || 'B';
+  function evaluarMo(v){   // hallazgos [{k, lab, val, n}] del más grave al menos grave + nivel general
+    const hal = [];
+    const f = v.f || hoyISO();
+    ['d', 't'].forEach(k => { const n = nivL(v[k]); if (n !== 'B') hal.push({ k, lab: CAMPOS_MO[k], val: v[k] + '/32', n, p: plazoMo(k, v[k]) }); });
+    Object.keys(REGLAS_MO).forEach(k => { const n = nivR(k, v[k]); if (n !== 'B') hal.push({ k, lab: CAMPOS_MO[k], val: v[k], n, p: plazoMo(k, v[k]) }); });
+    hal.forEach(h => h.lim = sumaDias(f, h.p));
+    hal.sort((a, b) => MO_ORDEN[a.n] - MO_ORDEN[b.n] || a.p - b.p);
+    const lim = hal.length ? hal.map(h => h.lim).sort()[0] : '';
+    return { hal, niv: hal.length ? hal[0].n : 'B', lim };
+  }
+  const halTxt = h => h.lab + ': ' + h.val + ' (' + MO_NIV[h.n].t + ' · ' + (h.c ? 'corregido ' + fechaBonita(h.c.f) + (h.c.at ? '' : ', fuera de plazo') : plazoTxt(h)) + ')';
+  const opcR = (k, lista) => lista.map(o => { const n = nivR(k, o); return [o, o + (n !== 'B' ? '  · ' + MO_NIV[n].t : '')]; });
   const OPC_MO = {
     llanta: [10, 9, 8, 7, 6, 5, 4, 3, 2].map(n => [String(n), n + '/32 Pulgada' + (n === 4 ? ' · ALERTA' : n === 3 ? ' · URGENTE' : n === 2 ? ' o menos · SUSPENSIÓN' : '')]),
-    neb: ['2 EN BUEN ESTADO', '1 EN BUEN ESTADO Y 1 DAÑADA', 'AMBAS DAÑADAS', 'NO TIENE NEBLINERAS'],
-    chaleco: ['BUEN ESTADO', 'REGULAR (DESGASTADO)', 'MAL ESTADO', 'NO TIENE'],
-    cierre: ['CLIP', 'MICROMÉTRICO', 'DOBLE ANILLO (DOBLE D)', 'OTRO'],
+    marca: ['ZOOM', 'SUZUKI', 'HRO', 'SHAFT', 'OTRO', 'NO CARGA CASCO'],
+    neb: ['2 EN BUEN ESTADO', '1 EN BUEN ESTADO', '2 EN MAL ESTADO', 'NO TIENE NEBLINERAS'],
+    chaleco: ['BUEN ESTADO', 'MAL ESTADO', 'SIN ROTULACIÓN', 'OTRO TIPO DE CHALECO', 'NO CARGA CHALECO'],
+    cierre: ['CLIP', 'MICROMÉTRICO', 'DOBLE ANILLO (DOBLE D)', 'CIERRE DAÑADO (NO ASEGURA)'],
     visera: ['BUEN ESTADO', 'RAYADA', 'QUEBRADA', 'NO TIENE'],
     interior: ['BUEN ESTADO', 'REGULAR', 'MAL ESTADO'],
     placa: ['SI, ESTÁ ROTULADO STICKER EN BUEN ESTADO', 'SI, PERO EL STICKER ESTÁ EN MAL ESTADO', 'NO ESTÁ ROTULADO'],
@@ -1776,7 +1813,7 @@
   function cargarMo(forzar){
     const ym = $('moMes').value || mesActual();
     $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
-    return api('motos', [PIN, ym]).then(d => { MD = d; infoMo(); pintarMo(); if (forzar) toast('✓ Revisión de motos actualizada'); })
+    return api('motos', [PIN, ym]).then(d => { d.revisiones.forEach(v => { Object.assign(v, evaluarMo(v), { nivLl: nivMoto(v.d, v.t) }); v.corr = v.corr || []; v.hal.forEach(h => h.c = v.corr.find(c => c.lab === h.lab) || null); }); MD = d; infoMo(); pintarMo(); if (forzar) toast('✓ Revisión de motos actualizada'); })
       .catch(e => { $('molista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + '</div>'; toast('⚠ ' + e.message, 6000); })
       .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
   }
@@ -1800,6 +1837,17 @@
   }
   $('mobuscar').addEventListener('input', pintarMo);
   $('mobtnPdf').onclick = () => $('btnPdf').onclick();
+  /* Seguimiento de una revisión con hallazgos: corregido (con foto), cerrado por revisión posterior, o pendiente con su plazo */
+  function estadoPlazo(v){
+    if (!v.hal || !v.hal.length || !MD) return null;
+    const pend = v.hal.filter(h => !h.c);
+    if (!pend.length) { const tarde = v.hal.some(h => !h.c.at); return { t: '✅ Corregido' + (tarde ? ' (fuera de plazo)' : ' a tiempo'), c: tarde ? 'al' : 'si', ok: true }; }
+    const u = MD.ult[v.cl || normN(v.le)]; if (u && u[0] > v.f) return { t: '✅ Cerrado con revisión del ' + fechaBonita(u[0]), c: 'si', ok: true };
+    const lim = pend.map(h => h.lim).sort()[0], parte = pend.length < v.hal.length ? ' · ' + (v.hal.length - pend.length) + ' de ' + v.hal.length + ' corregidos' : '';
+    return lim < MD.hoy ? { t: '⏰ Plazo vencido el ' + fechaBonita(lim) + parte, c: 'no', venc: true } : lim === MD.hoy ? { t: '⏰ Corregir hoy' + parte, c: 'no' } : { t: '⏳ Corregir antes del ' + fechaBonita(lim) + parte, c: 'al' };
+  }
+  const estHal = h => h.c ? '✅ Corregido el ' + fechaBonita(h.c.f) + (h.c.at ? ' (a tiempo)' : ' (fuera de plazo)') : h.lim < MD.hoy ? '⏰ Vencido el ' + fechaBonita(h.lim) : (h.p ? '⏳ ' : '⏰ ') + plazoTxt(h);
+  const chipPlazo = v => { const e = estadoPlazo(v); return e ? '<span class="b ' + e.c + '">' + e.t + '</span>' : ''; };
   const chipNiv = (n, txt) => '<span class="b" style="background:' + MO_NIV[n].bg + ';color:' + MO_NIV[n].tx + '">' + (txt || MO_NIV[n].ico + ' ' + MO_NIV[n].t) + '</span>';
 
   function pintarMo(){
@@ -1851,14 +1899,14 @@
       return pintarPdfsMo(V, h);
     }
     // Revisados / alertas
-    let V = MFILTRO === 'alertas' ? D.revs.filter(v => v.niv !== 'B').sort((a, b) => MO_ORDEN[a.niv] - MO_ORDEN[b.niv] || b.f.localeCompare(a.f)) : D.revs;
+    let V = MFILTRO === 'alertas' ? D.revs.filter(v => v.niv !== 'B').sort((a, b) => ((estadoPlazo(a) || {}).ok ? 1 : 0) - ((estadoPlazo(b) || {}).ok ? 1 : 0) || a.lim.localeCompare(b.lim) || MO_ORDEN[a.niv] - MO_ORDEN[b.niv]) : D.revs;
     if (MDIA && MFILTRO === 'rev') { V = V.filter(v => v.f === MDIA); h += '<div class="grp" style="display:flex;justify-content:space-between;align-items:center">📅 ' + esc(fechaBonita(MDIA)) + ' · ' + V.length + ' ' + (V.length === 1 ? 'revisión' : 'revisiones') + '<button type="button" id="moQuitaDia" style="border:0;background:#fff;border-radius:8px;padding:4px 10px;font-weight:800;color:var(--azul2);font-family:inherit">✕ Ver todo el mes</button></div>'; }
     V = V.filter(v => !q || normN(v.le + ' ' + v.cl + ' ' + v.o + ' ' + v.au).includes(q));
     if (!V.length) h += '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : MFILTRO === 'alertas' ? '🎉 Sin llantas en alerta en ' + esc(nomMes(MD.mes)) : 'No hay revisiones registradas en ' + esc(nomMes(MD.mes))) + '</div>';
     V.forEach(v => {
       const N = MO_NIV[v.niv];
-      h += '<div class="it" data-id="' + esc(v.id) + '"><div class="av" style="background:' + N.c + ';font-size:11px">' + Math.min(v.d, v.t) + '/32</div><div class="tx"><b>' + esc(v.le) + '</b><small>' + esc(fechaBonita(v.f)) + ' · ' + esc(v.o) + ' · ' + esc(v.lug) + ' · revisó ' + esc(corto(v.au)) + '</small>' +
-           '<div class="bd">' + chipNiv(v.niv) + '<span class="b gr">Del. ' + v.d + '/32 · Tras. ' + v.t + '/32</span></div></div></div>';
+      h += '<div class="it" data-id="' + esc(v.id) + '"><div class="av" style="background:' + N.c + ';font-size:' + (v.hal.length ? '15' : '11') + 'px">' + (v.hal.length ? v.hal.length : Math.min(v.d, v.t) + '/32') + '</div><div class="tx"><b>' + esc(v.le) + '</b><small>' + esc(fechaBonita(v.f)) + ' · ' + esc(v.o) + ' · ' + esc(v.lug) + ' · revisó ' + esc(corto(v.au)) + '</small>' +
+           '<div class="bd">' + chipNiv(v.niv) + v.hal.slice(0, 3).map(x => '<span class="b no">' + esc(x.lab) + '</span>').join('') + (v.hal.length > 3 ? '<span class="b no">+' + (v.hal.length - 3) + '</span>' : '') + chipPlazo(v) + '<span class="b gr">Del. ' + v.d + '/32 · Tras. ' + v.t + '/32</span></div></div></div>';
     });
     $('molista').innerHTML = h;
     if ($('moQuitaDia')) $('moQuitaDia').onclick = () => { MDIA = ''; pintarMo(); };
@@ -1879,8 +1927,8 @@
       h += '<div class="cd ' + cls + (f === MD.hoy ? ' hoy' : '') + (f === MDIA ? ' sel' : '') + '" data-f="' + f + '"><b>' + d + '</b>' +
            (V.length ? '<span>✓' + V.length + '</span>' : '') + (mal ? '<span class="rj">⚠' + mal + '</span>' : '') + '</div>';
     }
-    h += '</div><div class="leyenda"><span><i style="background:#CDEFD8"></i>Con revisiones</span><span><i style="background:#E60000"></i>Llantas en alerta</span><span><i style="background:#E6E8EE"></i>Domingo</span></div>' +
-         '<p style="font-size:11.5px;color:var(--t2);margin:6px 0 0"><b style="color:#0B6B3D">✓</b> revisiones del día · <b style="color:#B00000">⚠</b> con llantas en 4/32 o menos. Toca un día para ver sus revisiones.</p>';
+    h += '</div><div class="leyenda"><span><i style="background:#CDEFD8"></i>Con revisiones</span><span><i style="background:#E60000"></i>Con hallazgos</span><span><i style="background:#E6E8EE"></i>Domingo</span></div>' +
+         '<p style="font-size:11.5px;color:var(--t2);margin:6px 0 0"><b style="color:#0B6B3D">✓</b> revisiones del día · <b style="color:#B00000">⚠</b> con hallazgos (llantas, neblineras, chaleco o casco). Toca un día para ver sus revisiones.</p>';
     $('moCal').innerHTML = h;
     $('moCal').querySelectorAll('.cd[data-f]').forEach(el => el.onclick = () => {
       const f = el.dataset.f;
@@ -1946,15 +1994,15 @@
          '<div class="sec"><h4>🛞 Llanta trasera</h4><label class="lb">Medición *</label>' + selMo('moLlT', OPC_MO.llanta, 'Selecciona la medida…') + '<div id="moNivT"></div>' + fotoMo('t', '📷 Foto de la medición (trasera)') + '</div>' +
          '<div id="moNivTot"></div></div>';
     // 4. Neblineras y chaleco
-    h += '<div class="mosec" data-i="3"><div class="sec"><h4>💡 Neblineras</h4><label class="lb">Estado de las neblineras *</label>' + selMo('moNeb', OPC_MO.neb) + fotoMo('n', '📷 Foto de las neblineras') + '</div>' +
-         '<div class="sec"><h4>🦺 Chaleco de motorista</h4><label class="lb">Estado del chaleco *</label>' + selMo('moCha', OPC_MO.chaleco) + '</div></div>';
+    h += '<div class="mosec" data-i="3"><div class="sec"><h4>💡 Neblineras</h4><label class="lb">Estado de las neblineras *</label>' + selMo('moNeb', opcR('neb', OPC_MO.neb)) + '<div id="moNeb_n"></div>' + fotoMo('n', '📷 Foto de las neblineras') + '</div>' +
+         '<div class="sec"><h4>🦺 Chaleco de motorista</h4><label class="lb">Estado del chaleco *</label>' + selMo('moCha', opcR('cha', OPC_MO.chaleco)) + '<div id="moCha_n"></div></div></div>';
     // 5. Casco
-    h += '<div class="mosec" data-i="4"><label class="lb">Marca del casco *</label><input id="moCM" list="moMarcas" placeholder="Ej. ICH"><datalist id="moMarcas">' + ['ICH', 'LS2', 'HRO', 'SHAFT', 'MT', 'KOV', 'AGV', 'CASSIDA'].map(x => '<option value="' + x + '">').join('') + '</datalist>' +
-         '<label class="lb" style="margin-top:10px">Tipo de cierre *</label>' + selMo('moCC', OPC_MO.cierre) +
-         '<label class="lb" style="margin-top:10px">Estado de visera / pantalla *</label>' + selMo('moCV', OPC_MO.visera) +
-         '<label class="lb" style="margin-top:10px">Estado parte interior *</label>' + selMo('moCI', OPC_MO.interior) +
-         '<label class="lb" style="margin-top:10px">Rotulación No. placa *</label>' + selMo('moCP', OPC_MO.placa) +
-         '<label class="lb" style="margin-top:10px">Talla correcta *</label>' + selMo('moCT', OPC_MO.talla) +
+    const cas = (id, k, tit, opc) => '<label class="lb" style="margin-top:10px">' + tit + ' *</label>' + selMo(id, opcR(k, opc)) + '<div id="' + id + '_n"></div>';
+    h += '<div class="mosec" data-i="4"><label class="lb">Marca del casco *</label>' + selMo('moCM', opcR('cm', OPC_MO.marca)) + '<div id="moCM_n"></div>' +
+         '<div id="moCMotroW" style="display:none;margin-top:8px"><label class="lb">Escribe la marca (en MAYÚSCULAS) *</label><input id="moCMotro" autocapitalize="characters" style="text-transform:uppercase" placeholder="Ej. LS2"></div>' +
+         '<div id="moCasco">' + cas('moCC', 'cc', 'Tipo de cierre', OPC_MO.cierre) + cas('moCV', 'cv', 'Estado de visera / pantalla', OPC_MO.visera) + cas('moCI', 'ci', 'Estado parte interior', OPC_MO.interior) +
+         cas('moCP', 'cp', 'Rotulación No. placa', OPC_MO.placa) + cas('moCT', 'ct', 'Talla correcta', OPC_MO.talla) + '</div>' +
+         '<div id="moGen" style="margin-top:12px"></div>' +
          '<label class="lb" style="margin-top:10px">Observaciones</label><textarea id="moObs" rows="3" style="width:100%;font-size:15px;padding:10px;border:1.5px solid var(--borde);border-radius:10px;font-family:inherit"></textarea>' +
          '<p id="moGps" style="font-size:12.5px;color:var(--t2);margin:10px 0 0">📍 Tomando ubicación…</p></div>';
     h += '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px"><button class="btn sec" type="button" id="moAnt">← Anterior</button><button class="btn" type="button" id="moSig">Siguiente →</button></div>' +
@@ -1984,10 +2032,26 @@
       const una = (v, el) => { $(el).innerHTML = v ? '<div class="moniv" style="background:' + MO_NIV[nivL(v)].bg + ';color:' + MO_NIV[nivL(v)].tx + '">' + MO_NIV[nivL(v)].ico + ' ' + MO_NIV[nivL(v)].t + '</div>' : ''; };
       una(d, 'moNivD'); una(t, 'moNivT');
       if (d && t) { const n = nivMoto(d, t), N = MO_NIV[n];
-        $('moNivTot').innerHTML = '<div class="moniv grande" style="background:' + N.c + ';color:#fff">' + N.ico + ' Estado de llantas: ' + N.t + '<small>' + N.msg + '</small></div>'; }
+        $('moNivTot').innerHTML = '<div class="moniv grande" style="background:' + N.c + ';color:#fff">' + N.ico + ' Estado de llantas: ' + N.t + '<small>' + MO_LL_MSG[n] + '</small></div>'; }
       else $('moNivTot').innerHTML = '';
     };
     $('moLlD').onchange = pintaNiv; $('moLlT').onchange = pintaNiv;
+    const SELR = { moNeb: 'neb', moCha: 'cha', moCM: 'cm', moCC: 'cc', moCV: 'cv', moCI: 'ci', moCP: 'cp', moCT: 'ct' };
+    const pintaCampo = id => { const n = nivR(SELR[id], $(id).value), N = MO_NIV[n];
+      $(id).classList.toggle('momal', n !== 'B');
+      $(id + '_n').innerHTML = $(id).value && n !== 'B' ? '<div class="moniv" style="background:#FFE0E0;color:#B00000">' + N.ico + ' ' + N.t + '</div>' : ''; pintaGen(); };
+    const pintaGen = () => { const e = evaluarMo(Object.assign(datosMo(), { f: $('moFecha').value })), N = MO_NIV[e.niv];
+      $('moGen').innerHTML = '<div class="moniv grande" style="background:' + N.c + ';color:#fff">' + N.ico + ' Estado general: ' + N.t + '<small>' + N.msg + '</small></div>' +
+        (e.hal.length ? '<div class="sec" style="margin-top:8px;border-color:#F5B5B5;background:#FFF5F5">' + e.hal.map(x => '<p style="margin:3px 0;color:#B00000">• <b>' + esc(x.lab) + ':</b> ' + esc(x.val) + ' <small>(' + MO_NIV[x.n].t + ')</small><br><small style="color:' + (x.p ? '#8A4B00' : '#B00000') + ';font-weight:700">&nbsp;&nbsp;' + (x.p ? '⏳ ' : '⏰ ') + esc(plazoTxt(x)) + '</small></p>').join('') + '</div>' : ''); };
+    Object.keys(SELR).forEach(id => $(id).addEventListener('change', () => pintaCampo(id)));
+    $('moCM').addEventListener('change', () => {
+      const v = $('moCM').value, no = v === 'NO CARGA CASCO';
+      $('moCMotroW').style.display = v === 'OTRO' ? 'block' : 'none';
+      ['moCC', 'moCV', 'moCI', 'moCP', 'moCT'].forEach(id => { $(id).disabled = no; if (no) { $(id).value = ''; pintaCampo(id); } });
+      $('moCasco').style.opacity = no ? '.45' : '1';
+    });
+    $('moCMotro').addEventListener('input', () => { const p = $('moCMotro').selectionStart; $('moCMotro').value = $('moCMotro').value.toUpperCase(); try { $('moCMotro').setSelectionRange(p, p); } catch (e) {} });
+    $('moLlD').addEventListener('change', pintaGen); $('moLlT').addEventListener('change', pintaGen);
     if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { MO.gps = p.coords; if ($('moGps')) $('moGps').textContent = '📍 Ubicación tomada (±' + Math.round(p.coords.accuracy) + ' m)'; },
       () => { if ($('moGps')) $('moGps').textContent = '📍 Sin ubicación (opcional)'; }, { enableHighAccuracy: true, timeout: 15000 });
     $('moAnt').onclick = () => irPasoMo(MO.paso - 1);
@@ -2011,15 +2075,22 @@
     if (i === 1) return !v('moLec') ? 'el nombre del lector' : !v('moOf') ? 'la oficina' : '';
     if (i === 2) return !v('moLlD') ? 'la medición de la llanta delantera' : !MO.fotos.d ? 'la foto de la llanta delantera' : !v('moLlT') ? 'la medición de la llanta trasera' : !MO.fotos.t ? 'la foto de la llanta trasera' : '';
     if (i === 3) return !v('moNeb') ? 'el estado de las neblineras' : !MO.fotos.n ? 'la foto de las neblineras' : !v('moCha') ? 'el estado del chaleco' : '';
-    if (i === 4) return !v('moCM') ? 'la marca del casco' : !v('moCC') ? 'el tipo de cierre' : !v('moCV') ? 'el estado de la visera' : !v('moCI') ? 'el estado de la parte interior' : !v('moCP') ? 'la rotulación de la placa' : !v('moCT') ? 'la talla del casco' : '';
+    if (i === 4) { if (!v('moCM') || (v('moCM') === 'OTRO' && !v('moCMotro'))) return 'la marca del casco'; if (v('moCM') === 'NO CARGA CASCO') return '';
+      return !v('moCC') ? 'el tipo de cierre' : !v('moCV') ? 'el estado de la visera' : !v('moCI') ? 'el estado de la parte interior' : !v('moCP') ? 'la rotulación de la placa' : !v('moCT') ? 'la talla del casco' : ''; }
     return '';
+  }
+  /* Respuestas actuales del formulario con los nombres de una revisión (para evaluar y guardar) */
+  function datosMo(){
+    const v = id => $(id) ? $(id).value.trim() : '', noC = v('moCM') === 'NO CARGA CASCO', cas = id => noC ? 'NO APLICA' : v(id);
+    return { d: +v('moLlD') || 99, t: +v('moLlT') || 99, neb: v('moNeb'), cha: v('moCha'), cm: v('moCM') === 'OTRO' ? v('moCMotro').toUpperCase() : v('moCM'),
+             cc: cas('moCC'), cv: cas('moCV'), ci: cas('moCI'), cp: cas('moCP'), ct: cas('moCT') };
   }
   function guardarMo(){
     for (let i = 0; i < SECC_MO.length; i++) { const f = faltaMo(i); if (f) { irPasoMo(i); return toast('Falta ' + f); } }
     const v = id => $(id).value.trim();
     const d = { fecha: v('moFecha'), codAuditor: v('moCodA'), auditor: v('moAud'), lugar: MO.lugar, codLector: v('moCodL'), lector: v('moLec'), oficina: v('moOf'),
       llD: +v('moLlD'), llT: +v('moLlT'), fotoD: MO.fotos.d, fotoT: MO.fotos.t, neb: v('moNeb'), fotoN: MO.fotos.n, chaleco: v('moCha'),
-      cMarca: v('moCM'), cCierre: v('moCC'), cVisera: v('moCV'), cInterior: v('moCI'), cPlaca: v('moCP'), cTalla: v('moCT'), obs: v('moObs'),
+      cMarca: datosMo().cm, cCierre: datosMo().cc, cVisera: datosMo().cv, cInterior: datosMo().ci, cPlaca: datosMo().cp, cTalla: datosMo().ct, obs: v('moObs'),
       lat: MO.gps ? MO.gps.latitude : '', lng: MO.gps ? MO.gps.longitude : '', envioId: MO.envioId };
     const b = $('moSig'), a = $('moAnt'); b.disabled = a.disabled = true; b.textContent = 'GUARDANDO…';
     api('guardarMoto', [PIN, d]).then(r => {
@@ -2033,14 +2104,24 @@
 
   /* ---------- Detalle y ficha en PDF ---------- */
   function detalleMoto(v){
-    const N = MO_NIV[v.niv], fila = (k, x) => x ? '<p><span style="color:var(--t2)">' + k + ':</span> <b>' + esc(x) + '</b></p>' : '';
+    const N = MO_NIV[v.niv], fila = (k, x, r) => { if (!x) return ''; const n = r ? nivR(r, x) : 'B';
+      return '<p><span style="color:var(--t2)">' + k + ':</span> <b' + (n !== 'B' ? ' style="color:#B00000"' : '') + '>' + esc(x) + '</b>' + (n !== 'B' ? ' <span class="b no">' + MO_NIV[n].ico + ' ' + MO_NIV[n].t + '</span>' : '') + '</p>'; };
     const ll = (t, x) => '<div style="flex:1;background:' + MO_NIV[nivL(x)].bg + ';border-radius:10px;padding:8px;text-align:center"><small style="color:var(--t2)">' + t + '</small><br><b style="font-size:18px;color:' + MO_NIV[nivL(x)].tx + '">' + x + '/32</b><br><small style="color:' + MO_NIV[nivL(x)].tx + ';font-weight:700">' + MO_NIV[nivL(x)].t + '</small></div>';
     let h = '<h3>🛞 ' + esc(v.le) + '</h3><div class="sub">' + esc(v.cl ? 'Código ' + v.cl + ' · ' : '') + esc(v.o) + ' · ' + esc(v.r) + '<br>' + esc(v.id) + '</div>';
-    h += '<div class="moniv grande" style="background:' + N.c + ';color:#fff;margin-bottom:10px">' + N.ico + ' ' + N.t + '<small>' + N.msg + '</small></div>';
+    h += '<div class="moniv grande" style="background:' + N.c + ';color:#fff;margin-bottom:10px">' + N.ico + ' Estado general: ' + N.t + '<small>' + N.msg + '</small></div>';
+    if (estadoPlazo(v)) h += '<div class="bd" style="margin:-4px 0 10px">' + chipPlazo(v) + '</div>';
+    if (v.hal.length) {
+      const pend = v.hal.filter(x => !x.c).length;
+      h += '<div class="sec" style="border-color:#F5B5B5;background:#FFF5F5"><h4 style="color:#B00000">🚩 Hallazgos (' + v.hal.length + ')</h4>' + v.hal.map((x, i) =>
+        '<div style="margin:5px 0;padding-bottom:5px;border-bottom:1px dashed #F2C4C4"><span style="color:' + (x.c ? '#0B6B3D' : '#B00000') + '">• <b>' + esc(x.lab) + ':</b> ' + esc(x.val) + ' <small>(' + MO_NIV[x.n].t + ')</small></span><br>' +
+        '<small style="font-weight:700;color:' + (x.c ? (x.c.at ? '#0B6B3D' : '#8A4B00') : x.lim < MD.hoy ? '#B00000' : '#8A4B00') + '">&nbsp;&nbsp;' + esc(estHal(x)) + '</small>' +
+        (x.c ? '<br><small style="color:var(--t2)">&nbsp;&nbsp;Validó ' + esc(x.c.sup) + (x.c.obs ? ' · ' + esc(x.c.obs) : '') + '</small> <button type="button" class="moVerC" data-i="' + i + '" style="border:0;background:#E7F7EE;color:#0B6B3D;border-radius:8px;padding:3px 8px;font-weight:800;font-family:inherit;font-size:12px">📷 Ver foto</button><div id="mc_' + i + '"></div>' : '') + '</div>').join('') + '</div>';
+      if (pend) h += '<button class="btn" type="button" id="moCorr" style="width:100%;background:var(--verde);padding:14px;margin-bottom:10px">✅ Registrar corrección (' + pend + ' pendiente' + (pend > 1 ? 's' : '') + ')</button>';
+    }
     h += '<div class="sec">' + fila('Fecha', fechaBonita(v.f)) + fila('Auditor', v.au + (v.ca ? ' (' + v.ca + ')' : '')) + fila('Lugar de la revisión', v.lug) + '</div>';
     h += '<div class="sec"><h4>Medición de llantas</h4><div style="display:flex;gap:8px">' + ll('Delantera', v.d) + ll('Trasera', v.t) + '</div></div>';
-    h += '<div class="sec">' + fila('Neblineras', v.neb) + fila('Chaleco de motorista', v.cha) + '</div>';
-    h += '<div class="sec"><h4>Casco para motorista</h4>' + fila('Marca', v.cm) + fila('Tipo de cierre', v.cc) + fila('Visera / pantalla', v.cv) + fila('Parte interior', v.ci) + fila('Rotulación No. placa', v.cp) + fila('Talla correcta', v.ct) + '</div>';
+    h += '<div class="sec">' + fila('Neblineras', v.neb, 'neb') + fila('Chaleco de motorista', v.cha, 'cha') + '</div>';
+    h += '<div class="sec"><h4>Casco para motorista</h4>' + fila('Marca', v.cm, 'cm') + fila('Tipo de cierre', v.cc, 'cc') + fila('Visera / pantalla', v.cv, 'cv') + fila('Parte interior', v.ci, 'ci') + fila('Rotulación No. placa', v.cp, 'cp') + fila('Talla correcta', v.ct, 'ct') + '</div>';
     if (v.obs || v.g) h += '<div class="sec">' + fila('Observaciones', v.obs) + (v.g ? '<p><span style="color:var(--t2)">Ubicación GPS:</span> <a href="https://www.google.com/maps?q=' + v.g[0] + ',' + v.g[1] + '" target="_blank" rel="noopener">📍 ' + esc(v.u || 'Ver en el mapa') + '</a></p>' : '') + '</div>';
     [['fd', 'Llanta delantera'], ['ft', 'Llanta trasera'], ['fn', 'Neblineras']].forEach(([k, t]) => h += '<div class="sec"><h4>📷 ' + t + '</h4><div id="mf_' + k + '" class="vacio">Cargando foto…</div></div>');
     h += '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px">📄 Ficha de revisión en PDF</div>' +
@@ -2052,12 +2133,52 @@
       .catch(e => { const el = $('mf_' + k); if (el) el.textContent = '⚠ ' + e.message; }));
     $('moPdfWa').onclick = () => pdfMoto(v, true);
     $('moPdfDesc').onclick = () => pdfMoto(v, false);
+    if ($('moCorr')) $('moCorr').onclick = () => corregirMoto(v);
+    $('detHoja').querySelectorAll('.moVerC').forEach(b => b.onclick = () => { const x = v.hal[+b.dataset.i], el = $('mc_' + b.dataset.i); b.remove(); el.innerHTML = '<div class="vacio">Cargando foto…</div>';
+      traerFoto(x.c.fid).then(u => el.innerHTML = '<img src="' + u + '" style="width:100%;border-radius:10px;display:block;margin-top:6px">').catch(e => el.textContent = '⚠ ' + e.message); });
+  }
+  /* ---------- Registrar corrección de hallazgos (con foto de respaldo) ---------- */
+  function corregirMoto(v){
+    const P = v.hal.filter(x => !x.c), a = LS.get('mo_aud', {});
+    MO = { fotos: {}, envioId: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) };
+    let h = '<h3>✅ Registrar corrección</h3><div class="sub">' + esc(v.le) + ' · ' + esc(v.o) + '<br>Revisión del ' + esc(fechaBonita(v.f)) + ' · ' + esc(v.id) + '</div>' +
+      '<p class="moayuda">Marca cada hallazgo que ya se corrigió y sube una <b>foto de respaldo</b> (llanta nueva, neblinera funcionando, chaleco rotulado, casco nuevo…).</p>' +
+      '<div class="fila"><div><label class="lb">No. trabajador supervisor *</label><input id="coCod" inputmode="numeric" value="' + esc(a.c || '') + '"></div><div><label class="lb">Fecha corrección *</label><input id="coFecha" type="date" min="' + v.f + '" max="' + hoyISO() + '" value="' + hoyISO() + '"></div></div>' +
+      '<label class="lb" style="margin-top:10px">Nombre del supervisor *</label><input id="coSup" value="' + esc(a.n || '') + '">';
+    P.forEach((x, i) => {
+      h += '<div class="sec" style="margin-top:10px" id="coS' + i + '"><label style="display:flex;gap:10px;align-items:flex-start;font-size:14.5px"><input type="checkbox" class="coChk" data-i="' + i + '" style="width:22px;height:22px;flex:none;margin-top:1px">' +
+           '<span><b style="color:#B00000">' + esc(x.lab) + ':</b> ' + esc(x.val) + '<br><small style="color:' + (x.lim < MD.hoy ? '#B00000' : '#8A4B00') + ';font-weight:700">' + esc(estHal(x)) + '</small></span></label>' +
+           '<div class="coFoto" style="display:none">' + fotoMo('c' + i, '📷 Foto de respaldo de la corrección') + '</div></div>';
+    });
+    h += '<label class="lb" style="margin-top:10px">Observación</label><textarea id="coObs" rows="2" style="width:100%;font-size:15px;padding:10px;border:1.5px solid var(--borde);border-radius:10px;font-family:inherit" placeholder="Ej. Cambió la llanta trasera en el taller de la oficina"></textarea>' +
+         '<button class="btn" type="button" id="coGuardar" style="width:100%;margin-top:12px;padding:15px;background:var(--verde)">💾 GUARDAR CORRECCIÓN</button>' +
+         '<button class="btn sec cerrar" type="button" id="detCerrar">Cancelar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detHoja').scrollTop = 0;
+    $('detCerrar').onclick = () => detalleMoto(v);
+    $('detHoja').querySelectorAll('input[type=file]').forEach(i => i.onchange = e => procesarFotoMo(e.target.files[0], e.target.dataset.f));
+    $('detHoja').querySelectorAll('.coChk').forEach(c => c.onchange = () => { $('coS' + c.dataset.i).querySelector('.coFoto').style.display = c.checked ? 'block' : 'none'; $('coS' + c.dataset.i).style.borderColor = c.checked ? 'var(--verde)' : ''; });
+    $('coCod').addEventListener('input', () => { const p = buscarPersona($('coCod').value); if (p) $('coSup').value = p.n; });
+    $('coGuardar').onclick = () => {
+      const sel = [...$('detHoja').querySelectorAll('.coChk')].filter(c => c.checked).map(c => +c.dataset.i);
+      if (!$('coSup').value.trim()) return toast('Falta el nombre del supervisor');
+      if (!sel.length) return toast('Marca al menos un hallazgo corregido');
+      const sinFoto = sel.find(i => !MO.fotos['c' + i]); if (sinFoto !== undefined) return toast('Falta la foto de respaldo de: ' + P[sinFoto].lab);
+      const d = { idRev: v.id, fecha: $('coFecha').value, codSup: $('coCod').value.trim(), supervisor: $('coSup').value.trim(), obs: $('coObs').value.trim(), envioId: MO.envioId,
+                  items: sel.map(i => ({ lab: P[i].lab, foto: MO.fotos['c' + i] })) };
+      const b = $('coGuardar'); b.disabled = true; b.textContent = 'GUARDANDO…';
+      api('guardarCorreccion', [PIN, d]).then(r => {
+        LS.set('mo_aud', { c: d.codSup, n: d.supervisor });
+        toast('✅ ' + (r.n || sel.length) + ' corrección' + ((r.n || sel.length) > 1 ? 'es' : '') + ' registrada' + ((r.n || sel.length) > 1 ? 's' : ''), 4000);
+        cargarMo(false).then(() => { const x = MD && MD.revisiones.find(z => z.id === v.id); if (x) detalleMoto(x); });
+      }).catch(e => { toast('⚠ ' + e.message, 6000); b.disabled = false; b.textContent = '💾 GUARDAR CORRECCIÓN'; });
+    };
   }
   function textoMoto(v){
     const N = MO_NIV[v.niv];
     return ['*Revisión de Motocicleta · ' + v.le + '*\nOficina: *' + v.o + '* · Fecha: *' + fechaBonita(v.f) + '*\nAuditor: *' + v.au + '* · ' + v.lug,
-      '🛞 Llanta delantera: *' + v.d + '/32*\n🛞 Llanta trasera: *' + v.t + '/32*\n' + N.ico + ' Estado de llantas: *' + N.t + '*' + (v.niv !== 'B' ? '\n_' + N.msg + '_' : ''),
-      '💡 Neblineras: *' + v.neb + '*\n🦺 Chaleco: *' + v.cha + '*', 'Adjunto la ficha de revisión en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
+      N.ico + ' Estado general: *' + N.t + '*' + (v.niv !== 'B' ? '\n_' + N.msg + '_' : ''),
+      v.hal.length ? '🚩 *Hallazgos y plazos:*' + v.hal.map(x => '\n• ' + x.lab + ': *' + x.val + '* (' + MO_NIV[x.n].t + ')\n   ' + (x.p ? '⏳ Plazo ' + x.p + ' días: hasta el *' + fechaBonita(x.lim) + '*' : '⏰ *Corregir el mismo día*')).join('') : '✅ Llantas, neblineras, chaleco y casco en buen estado.',
+      '🛞 Llantas: delantera *' + v.d + '/32* · trasera *' + v.t + '/32*', 'Adjunto la ficha de revisión en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
   }
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const limpioMo = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -2093,10 +2214,15 @@
     etiqueta(M, y, w1, 'NOMBRE DEL LECTOR:'); etiqueta(M + w1 + 4, y, w2, 'OFICINA:'); etiqueta(M + w1 + w2 + 8, y, w3, 'AUDITOR:');
     y += 10; valor(M, y, w1, (v.cl ? v.cl + '-' : '') + v.le, TX); valor(M + w1 + 4, y, w2, v.o, TX); valor(M + w1 + w2 + 8, y, w3, v.au, TX);
     y += 12; etiqueta(M, y, 52, 'LUGAR DE LA REVISIÓN:'); valor(M + 55, y, 60, v.lug); etiqueta(M + 119, y, 22, 'FECHA:'); valor(M + 144, y, W - 2 * M - 144, fechaBonita(v.f));
-    y += 14; doc.setFillColor(...hexRgb(N.c)); doc.roundedRect(M, y, W - 2 * M, 15, 3, 3, 'F');
-    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('ESTADO DE LLANTAS: ' + N.t, W / 2, y + 6.5, { align: 'center' });
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(N.msg, W / 2, y + 11.8, { align: 'center' });
-    y += 21; const cw = (W - 2 * M - 10) / 2, xR = M + cw + 10;
+    const HL = v.hal.slice(0, 4), hb = 15 + HL.length * 4.1 + (HL.length ? 1 : 0);
+    y += 14; doc.setFillColor(...hexRgb(N.c)); doc.roundedRect(M, y, W - 2 * M, hb, 3, 3, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text('ESTADO GENERAL: ' + N.t, W / 2, y + 6.5, { align: 'center' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(N.msg, W / 2, y + 11.6, { align: 'center' });
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.3);
+    HL.forEach((x, i) => { doc.setFont('helvetica', 'bold'); doc.text(doc.splitTextToSize('•  ' + x.lab + ': ' + x.val + '  (' + MO_NIV[x.n].t + ')', W - 2 * M - 70)[0], M + 6, y + 16.4 + i * 4.1);
+      doc.setFont('helvetica', 'normal'); doc.text(x.c ? 'CORREGIDO ' + fechaBonita(x.c.f) + (x.c.at ? '' : ' (fuera de plazo)') : x.p ? 'Plazo ' + x.p + ' días: hasta ' + fechaBonita(x.lim) : 'CORREGIR EL MISMO DÍA', W - M - 6, y + 16.4 + i * 4.1, { align: 'right' }); });
+    if (v.hal.length > 4) { doc.setFont('helvetica', 'normal'); doc.text('… y ' + (v.hal.length - 4) + ' más', W - M - 4, y + hb - 1.5, { align: 'right' }); }
+    y += hb + 6; const cw = (W - 2 * M - 10) / 2, xR = M + cw + 10;
     etiqueta(M, y, cw, 'MEDICIÓN Y ESTADO DE LAS LLANTAS:'); etiqueta(xR, y, cw, 'ESTADO DE LAS NEBLINERAS:');
     doc.setDrawColor(...ROJO); doc.setLineWidth(0.4); doc.line(M + cw + 5, y, M + cw + 5, y + 48);
     const llanta = (yy, t, x) => { const n = MO_NIV[nivL(x)];
@@ -2105,18 +2231,23 @@
       doc.setTextColor(...hexRgb(n.tx)); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.text(x + '/32 Pulgada', M + cw * 0.79, yy + 4.6, { align: 'center' });
       doc.setFontSize(6.5); doc.text(n.t, M + cw * 0.79, yy + 7.7, { align: 'center' }); };
     llanta(y + 13, 'LLANTA DELANTERA:', v.d); llanta(y + 27, 'LLANTA TRASERA:', v.t);
-    valor(xR, y + 10, cw, v.neb, null, 9);
-    etiqueta(xR, y + 23, cw, 'ESTADO CHALECO DE MOTORISTA:'); valor(xR, y + 33, cw, v.cha, null, 9);
+    const malR = (k, x) => nivR(k, x) !== 'B' ? [176, 0, 0] : null;
+    valor(xR, y + 10, cw, v.neb + (malR('neb', v.neb) ? ' · ' + MO_NIV[nivR('neb', v.neb)].t : ''), malR('neb', v.neb), 9);
+    etiqueta(xR, y + 23, cw, 'ESTADO CHALECO DE MOTORISTA:'); valor(xR, y + 33, cw, v.cha + (malR('cha', v.cha) ? ' · ' + MO_NIV[nivR('cha', v.cha)].t : ''), malR('cha', v.cha), 9);
     y += 52;
     doc.autoTable({ startY: y, margin: { left: M + 6, right: M + 6 }, theme: 'grid',
       head: [[{ content: 'INFORMACIÓN DEL CASCO PARA MOTORISTA:', colSpan: 2, styles: { halign: 'center', fillColor: AZUL, fontSize: 12 } }]],
       body: [['MARCA:', v.cm], ['TIPO DE CIERRE:', v.cc], ['ESTADO DE VISERA/PANTALLA:', v.cv], ['ESTADO PARTE INTERIOR:', v.ci], ['ROTULACIÓN No. PLACA:', v.cp], ['TALLA CORRECTA:', v.ct]],
-      styles: { fontSize: 10, cellPadding: 2.6, lineColor: AZUL, lineWidth: 0.3, valign: 'middle' },
+      styles: { fontSize: 9.5, cellPadding: 1.9, lineColor: AZUL, lineWidth: 0.3, valign: 'middle' },
       columnStyles: { 0: { halign: 'center', textColor: AZUL, cellWidth: (W - 2 * M - 12) / 2 }, 1: { halign: 'center', textColor: AZUL, fontStyle: 'bold' } },
-      alternateRowStyles: { fillColor: CLARO }, didDrawCell: d => { if (d.section === 'head') { doc.setFillColor(...ROJO); doc.rect(d.cell.x, d.cell.y + d.cell.height - 0.9, d.cell.width, 0.9, 'F'); } } });
-    y = doc.lastAutoTable.finalY + 6;
-    if (v.obs) { etiqueta(M, y, W - 2 * M, 'OBSERVACIONES:'); y += 10; doc.setTextColor(...TX); doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); const l = doc.splitTextToSize(v.obs, W - 2 * M - 4); doc.text(l.slice(0, 3), M + 2, y + 3); y += Math.min(l.length, 3) * 4.5 + 2; }
-    if (v.g && y < H - 33) { doc.setTextColor(...AZUL); doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
+      alternateRowStyles: { fillColor: CLARO },
+      didParseCell: d => { if (d.section === 'body' && d.column.index === 1) { const k = ['cm', 'cc', 'cv', 'ci', 'cp', 'ct'][d.row.index], n = nivR(k, d.cell.raw);
+        if (n !== 'B') { d.cell.styles.textColor = [176, 0, 0]; d.cell.styles.fillColor = [255, 224, 224]; d.cell.text = [String(d.cell.raw) + '  (' + MO_NIV[n].t + ')']; } } }, didDrawCell: d => { if (d.section === 'head') { doc.setFillColor(...ROJO); doc.rect(d.cell.x, d.cell.y + d.cell.height - 0.9, d.cell.width, 0.9, 'F'); } } });
+    y = doc.lastAutoTable.finalY + 5;
+    const limite = H - 31;   // arriba de la franja de región
+    if (v.obs && y + 14 < limite) { etiqueta(M, y, W - 2 * M, 'OBSERVACIONES:'); y += 9.5; doc.setTextColor(...TX); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      const l = doc.splitTextToSize(v.obs, W - 2 * M - 4), cab = Math.max(1, Math.floor((limite - y - (v.g ? 5 : 0)) / 4.2)); doc.text(l.slice(0, cab), M + 2, y + 3); y += Math.min(l.length, cab) * 4.2 + 1; }
+    if (v.g && y + 3 < limite) { doc.setTextColor(...AZUL); doc.setFontSize(8.5); doc.setFont('helvetica', 'normal');
       doc.textWithLink(doc.splitTextToSize('Ubicación GPS: ' + (v.u || '') + ' (' + v.g[0].toFixed(5) + ', ' + v.g[1].toFixed(5) + ')', W - 2 * M)[0], M + 2, y + 3, { url: 'https://www.google.com/maps?q=' + v.g[0] + ',' + v.g[1] }); }
     pie(1);
     // ---------- Página 2: evidencia fotográfica ----------
@@ -2242,7 +2373,8 @@
   function listoMoto(v){
     const N = MO_NIV[v.niv];
     $('detHoja').innerHTML = '<h3>✅ Revisión guardada</h3><div class="sub">' + esc(v.le) + ' · ' + esc(v.o) + ' · ' + esc(fechaBonita(v.f)) + '<br>' + esc(v.id) + '</div>' +
-      '<div class="moniv grande" style="background:' + N.c + ';color:#fff;margin-bottom:14px">' + N.ico + ' ' + N.t + '<small>Delantera ' + v.d + '/32 · Trasera ' + v.t + '/32 · ' + N.msg + '</small></div>' +
+      '<div class="moniv grande" style="background:' + N.c + ';color:#fff;margin-bottom:10px">' + N.ico + ' Estado general: ' + N.t + '<small>' + N.msg + '</small></div>' +
+      (v.hal.length ? '<div class="sec" style="border-color:#F5B5B5;background:#FFF5F5">' + v.hal.map(x => '<p style="margin:3px 0;color:#B00000">• <b>' + esc(x.lab) + ':</b> ' + esc(x.val) + ' <small>(' + MO_NIV[x.n].t + ')</small><br><small style="color:' + (x.p ? '#8A4B00' : '#B00000') + ';font-weight:700">&nbsp;&nbsp;' + (x.p ? '⏳ ' : '⏰ ') + esc(plazoTxt(x)) + '</small></p>').join('') + '</div>' : '') +
       '<button class="btn" type="button" id="moPdfWa" style="width:100%;background:#1FA855;padding:15px;font-size:16px">💬 Compartir ficha PDF por WhatsApp</button>' +
       '<button class="btn sec" type="button" id="moPdfDesc" style="width:100%;margin-top:8px">⬇️ Descargar ficha PDF</button>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn sec" type="button" id="moVer">👁️ Ver detalle</button><button class="btn sec" type="button" id="moOtra">➕ Otra revisión</button></div>' +
@@ -2257,7 +2389,7 @@
     const D = moDatos(), pc = D.lect.length ? Math.round(D.hechos.length * 100 / D.lect.length) : 0;
     return ['*Revisión de Motocicletas · ' + zonaTxt() + '*\nMes: *' + nomMes(MD.mes) + '*',
       '✅ Lectores revisados: *' + D.hechos.length + '/' + D.lect.length + '* (' + pc + '%)\n⏳ Sin revisión: *' + D.falta.length + '*\n🛞 Revisiones: *' + D.revs.length + '*',
-      '⚠️ Alerta (4/32): *' + D.nA + '*\n🚨 Urgente (3/32): *' + D.nU + '*\n⛔ Suspensión (2/32): *' + D.nS + '*',
+      '⚠️ Alerta: *' + D.nA + '*\n🚨 Urgente: *' + D.nU + '*\n⛔ Suspensión de labores: *' + D.nS + '*',
       'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
   }
   function armarPdfMo(incluirTodos){
@@ -2271,7 +2403,7 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(zonaTxt() + '   ·   Mes: ' + nomMes(MD.mes) + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
     doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
     const kp = [['Lectores revisados', D.hechos.length + '/' + D.lect.length, pc >= 90 ? VERDE : pc >= 60 ? NAR : ROJO], ['Revisiones', String(D.revs.length), AZUL],
-                ['Alerta (4/32)', String(D.nA), NAR], ['Urgente (3/32)', String(D.nU), hexRgb(MO_NIV.U.c)], ['Suspensión (2/32)', String(D.nS), ROJO]];
+                ['Alerta', String(D.nA), NAR], ['Urgente', String(D.nU), hexRgb(MO_NIV.U.c)], ['Suspensión de labores', String(D.nS), ROJO]];
     const bw = (W - 2 * M - 4 * 3) / 5; let y = 34;
     kp.forEach((k, i) => { const x = M + i * (bw + 3);
       doc.setDrawColor(213, 219, 231); doc.setFillColor(247, 249, 252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
@@ -2292,10 +2424,12 @@
       { columnStyles: { 2: { halign: 'center' }, 3: { halign: 'center', textColor: VERDE, fontStyle: 'bold' }, 4: { halign: 'center', textColor: ROJO }, 5: { halign: 'center', fontStyle: 'bold' }, 6: { halign: 'center', textColor: NAR }, 7: { halign: 'center', textColor: hexRgb(MO_NIV.U.c) }, 8: { halign: 'center', textColor: ROJO, fontStyle: 'bold' } } });
     // Alertas
     const AL = D.revs.filter(v => v.niv !== 'B').sort((a, b) => MO_ORDEN[a.niv] - MO_ORDEN[b.niv] || b.f.localeCompare(a.f));
-    titulo('Llantas en alerta, urgentes y suspensiones (' + AL.length + ')');
-    if (AL.length) tabla(['Fecha', 'Código', 'Lector', 'Oficina', 'Delantera', 'Trasera', 'Estado de llantas'], AL.map(v => [fechaBonita(v.f), v.cl, v.le, v.o, v.d + '/32', v.t + '/32', MO_NIV[v.niv].t]),
-      Object.assign({ columnStyles: { 0: { halign: 'center' }, 1: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center' } } }, colorNiv(6)));
-    else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('Sin llantas en 4/32 o menos en el periodo.', M, y + 3); y += 11; }
+    titulo('Suspensiones, urgentes y alertas (' + AL.length + ')');
+    if (AL.length) tabla(['Fecha', 'Código', 'Lector', 'Oficina', 'Estado general', 'Hallazgos y plazo', 'Seguimiento'], AL.map(v => { const e = estadoPlazo(v);
+        return [fechaBonita(v.f), v.cl, v.le, v.o, MO_NIV[v.niv].t, v.hal.map(halTxt).join('\n'), e ? e.t.replace(/^\S+\s/, '') : '']; }),
+      Object.assign({ styles: Object.assign({}, estilo.styles, { fontSize: 7.3 }), columnStyles: { 0: { halign: 'center', cellWidth: 16 }, 1: { halign: 'center', cellWidth: 13 }, 4: { cellWidth: 22 }, 5: { textColor: [176, 0, 0], cellWidth: 60 }, 6: { cellWidth: 24, fontStyle: 'bold' } } },
+        { didParseCell: d => { colorNiv(4).didParseCell(d); if (d.section === 'body' && d.column.index === 6) d.cell.styles.textColor = /vencido|hoy/i.test(d.cell.raw) ? [176, 0, 0] : /corregido|cerrado/i.test(d.cell.raw) ? [11, 107, 61] : [138, 75, 0]; } }));
+    else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('Sin hallazgos en el periodo.', M, y + 3); y += 11; }
     // Revisiones realizadas
     titulo('Revisiones realizadas (' + D.revs.length + ')');
     if (D.revs.length) tabla(['Fecha', 'Lector', 'Oficina', 'Auditor', 'Lugar', 'Del.', 'Tras.', 'Estado', 'Neblineras', 'Chaleco'],
@@ -2311,7 +2445,7 @@
     }
     if (y > 280) { doc.addPage(); y = 15; }
     doc.setTextColor(...GRIS); doc.setFontSize(8.5); doc.setFont('helvetica', 'italic');
-    doc.text('Criterio: 4/32 = ALERTA (programar cambio) · 3/32 = URGENTE · 2/32 o menos = SUSPENSIÓN DE LABORES hasta cambiar la llanta.', M, Math.min(y, 282), { maxWidth: W - 2 * M });
+    doc.text('Plazos: llanta 4/32 = 2 días · llanta 3/32 o menos = el mismo día · neblineras = el mismo día · chaleco sin rotulación = 2 días; sin chaleco o en mal estado = el mismo día · casco (visera, rotulado, cambio de casco) = 2 días; sin casco o cierre dañado = el mismo día.', M, Math.min(y, 278), { maxWidth: W - 2 * M });
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica', 'normal');
       doc.text('COMSEGSA Lecturas · App de Supervisores · Revisión de Motocicletas', M, 290); doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' }); }
