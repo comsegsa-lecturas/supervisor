@@ -18,6 +18,16 @@
   header small{display:block;font-weight:400;opacity:.8;font-size:12.5px}
   header .salir{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit}
   main{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+  .gIng{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .gIng svg{display:block}
+  .gIng .col{cursor:pointer}
+  .gIng .col:hover .hl,.gIng .col:focus .hl{fill:rgba(11,47,143,.07)}
+  .gLey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin:2px 2px 6px}
+  .gLey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .tIng{width:100%;border-collapse:collapse;font-size:11.5px}
+  .tIng th{position:sticky;top:0;background:var(--azul);color:#fff;text-align:left;padding:6px 4px;font-weight:700;white-space:nowrap}
+  .tIng td{padding:5px 4px;border-bottom:1px solid #E6EAF2;white-space:nowrap}
+  .tIng tr:nth-child(even) td{background:#F7F9FC}
   .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   input,select{width:100%;font-size:16px;padding:11px;border:1.5px solid var(--borde);border-radius:10px;background:#fff;color:var(--texto);font-family:inherit}
   input:focus,select:focus{outline:none;border-color:var(--azul2);box-shadow:0 0 0 3px rgba(11,47,143,.15)}
@@ -229,6 +239,7 @@
         <div class="barra"><i id="apctBar"></i></div>
       </div>
       <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 8px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em">📅 Calendario por fecha prevista</h2><div id="aCal"></div></div>
+      <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 4px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em">📊 Ingresados por fecha de ingreso</h2><div id="aGraf"></div></div>
       <div class="chips" id="achips">
         <button type="button" data-f="urgentes" class="on">🚨 Leído sin fotos</button>
         <button type="button" data-f="vencidos">Vencidos</button>
@@ -1220,6 +1231,151 @@
 
   /* ---------- Calendario por fecha prevista ---------- */
   let ADIA = '';
+  /* ---------- Gráfico: ingresados por fecha de ingreso ---------- */
+  const G_ENF = '#16774A', G_TAR = '#E0962A';
+  let AING = {};                                  // caché del detalle por día: 'yyyy-MM|yyyy-MM-dd' → filas
+  function pintarGrafAp(){
+    const r = $('fReg').value, o = $('fOf').value, [y, m] = AD.mes.split('-').map(Number), nd = new Date(y, m, 0).getDate();
+    const pd = {};
+    (AD.ingDias || []).filter(x => (!r || x.r === r) && (!o || x.o === o)).forEach(x => {
+      const t = pd[x.f] || (pd[x.f] = { enf: 0, tarde: 0 }); t.enf += x.enf; t.tarde += x.tarde; });
+    const iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const ini = AD.mes + '-01', finMes = AD.mes + '-' + ('0' + nd).slice(-2);
+    let fin = AD.hoy < finMes ? AD.hoy : finMes;
+    Object.keys(pd).forEach(k => { if (k > fin) fin = k; });
+    if (fin < ini) fin = ini;
+    const dias = []; for (let d = new Date(y, m - 1, 1); iso(d) <= fin; d.setDate(d.getDate() + 1)) dias.push(iso(d));
+    const tot = k => pd[k] ? pd[k].enf + pd[k].tarde : 0;
+    const max = Math.max(1, ...dias.map(tot)), suma = dias.reduce((a, k) => a + tot(k), 0);
+    if (!suma) { $('aGraf').innerHTML = '<div class="vacio" style="padding:14px">Sin ingresos registrados en este mes</div>'; return; }
+    const CW = 30, BW = 18, H = 150, TOP = 18, BASE = TOP + H, W = Math.max(dias.length * CW + 8, 300);
+    const esc4 = v => Math.round(v * H / max);
+    let g = '<svg width="' + W + '" height="' + (BASE + 34) + '" role="img" aria-label="Ingresados por fecha de ingreso">';
+    [0.5, 1].forEach(p => { const yy = BASE - Math.round(H * p); g += '<line x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="#E6EAF2" stroke-width="1"/>'; });
+    g += '<line x1="0" x2="' + W + '" y1="' + BASE + '" y2="' + BASE + '" stroke="#C9D0DE" stroke-width="1"/>';
+    dias.forEach((k, i) => {
+      const x = 4 + i * CW, cx = x + CW / 2, bx = cx - BW / 2, v = pd[k] || { enf: 0, tarde: 0 }, t = v.enf + v.tarde;
+      const dow = new Date(k + 'T12:00:00').getDay(), hoyK = k === AD.hoy;
+      g += '<g class="col" data-f="' + k + '" tabindex="0"><title>' + fechaBonita(k) + ': ' + t + ' ingresados (en fecha ' + v.enf + ' · tarde ' + v.tarde + ')</title>';
+      g += '<rect class="hl" x="' + x + '" y="0" width="' + CW + '" height="' + (BASE + 34) + '" fill="transparent" rx="6"/>';
+      if (t) {
+        const he = esc4(v.enf), ht = esc4(v.tarde), gap = he && ht ? 2 : 0;
+        // En fecha abajo, tarde arriba; 2px de separación; extremo superior redondeado
+        let yTop = BASE;
+        if (he) { g += '<rect x="' + bx + '" y="' + (BASE - he) + '" width="' + BW + '" height="' + he + '" fill="' + G_ENF + '" rx="' + (ht ? 1 : 4) + '"/>'; yTop = BASE - he; }
+        if (ht) { const hh = Math.max(ht - gap, 2); g += '<rect x="' + bx + '" y="' + (yTop - gap - hh) + '" width="' + BW + '" height="' + hh + '" fill="' + G_TAR + '" rx="4"/>'; yTop = yTop - gap - hh; }
+        if (he && !ht) g += '<rect x="' + bx + '" y="' + (BASE - Math.min(4, he)) + '" width="' + BW + '" height="' + Math.min(4, he) + '" fill="' + G_ENF + '"/>';
+        if (ht) g += '<rect x="' + bx + '" y="' + (yTop + Math.max(ht - gap, 2) - Math.min(4, Math.max(ht - gap, 2))) + '" width="' + BW + '" height="' + Math.min(4, Math.max(ht - gap, 2)) + '" fill="' + G_TAR + '"/>';
+        g += '<text x="' + cx + '" y="' + (yTop - 4) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1A2238">' + t + '</text>';
+      }
+      g += '<text x="' + cx + '" y="' + (BASE + 14) + '" text-anchor="middle" font-size="11" font-weight="' + (hoyK ? 800 : 600) + '" fill="' + (hoyK ? '#0B2F8F' : dow === 0 ? '#A3ABBE' : '#6A7490') + '">' + Number(k.slice(8)) + '</text>';
+      if (k.slice(0, 7) !== AD.mes) g += '<text x="' + cx + '" y="' + (BASE + 26) + '" text-anchor="middle" font-size="9" fill="#A3ABBE">' + k.slice(5, 7) + '</text>';
+      else g += '<text x="' + cx + '" y="' + (BASE + 26) + '" text-anchor="middle" font-size="9" fill="#A3ABBE">' + 'DLMMJVS'[dow] + '</text>';
+      g += '</g>';
+    });
+    g += '</svg>';
+    const tE = dias.reduce((a, k) => a + (pd[k] ? pd[k].enf : 0), 0), dConD = dias.filter(tot).length;
+    $('aGraf').innerHTML = '<div class="gLey"><span><i style="background:' + G_ENF + '"></i>En fecha</span><span><i style="background:' + G_TAR + '"></i>Tarde</span>' +
+      '<span style="margin-left:auto"><b style="color:var(--texto)">' + suma + '</b> ingresados · prom. <b style="color:var(--texto)">' + Math.round(suma / dConD) + '</b>/día</span></div>' +
+      '<div class="gIng" id="aGrafSc">' + g + '</div><p style="font-size:11.5px;color:var(--t2);margin:6px 2px 0">Toca una barra para ver qué se ingresó ese día.</p>';
+    const sc = $('aGrafSc'); sc.scrollLeft = sc.scrollWidth;
+    sc.querySelectorAll('.col').forEach(c => { c.onclick = () => detalleIngAp(c.dataset.f); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detalleIngAp(c.dataset.f); } }; });
+  }
+  async function detalleIngAp(f){
+    const r = $('fReg').value, o = $('fOf').value, ck = AD.mes + '|' + f;
+    $('detHoja').innerHTML = '<h3>Ingresados el ' + esc(fechaBonita(f)) + '</h3><div class="vacio">⏳ Cargando detalle…</div><button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    let filas;
+    try { filas = AING[ck] || (AING[ck] = (await api('apIngresos', [PIN, AD.mes, f])).filas); }
+    catch (e) { $('detHoja').querySelector('.vacio').textContent = '⚠ ' + e.message; return; }
+    if ($('det').style.display === 'none') return;
+    const L = filas.filter(x => (!r || x[1] === r) && (!o || x[2] === o));
+    const enf = L.filter(x => x[8]).length;
+    const ambito = o ? o : r ? 'Región ' + r : 'Todas las regiones';
+    let h = '<h3>Ingresados el ' + esc(fechaBonita(f)) + '</h3><div class="sub">' + esc(ambito) + ' · ' + nomMes(AD.mes) + '</div>';
+    h += '<div class="sec"><p>Total ingresados: <b>' + L.length + '</b></p><p><span style="color:' + G_ENF + '">■</span> En fecha: <b>' + enf + '</b> · <span style="color:' + G_TAR + '">■</span> Tarde: <b>' + (L.length - enf) + '</b></p></div>';
+    if (L.length) {
+      h += '<input id="ingBus" placeholder="🔎 Filtrar por lector, itinerario o medidor" autocomplete="off" style="width:100%;margin:4px 0 8px">';
+      h += '<div style="max-height:52vh;overflow:auto;border:1px solid var(--borde);border-radius:10px"><table class="tIng"><thead><tr><th>Hora</th><th>Oficina</th><th>Itin.</th><th>Medidor</th><th>Lector</th><th>Prev.</th></tr></thead><tbody id="ingTb"></tbody></table></div>';
+      h += '<p id="ingCnt" style="font-size:11.5px;color:var(--t2);margin:6px 2px 0"></p>';
+      h += '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px">📄 Reporte en PDF del día</div>' +
+           '<button class="btn" type="button" id="ingWa" style="width:100%;background:#1FA855;padding:14px">💬 Compartir PDF por WhatsApp</button>' +
+           '<button class="btn sec" type="button" id="ingDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>';
+    } else h += '<div class="vacio">No hay ingresos ese día para este filtro.</div>';
+    h += '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    if (!L.length) return;
+    const pinta = () => {
+      const q = normN($('ingBus').value), V = q ? L.filter(x => normN(x[6] + ' ' + x[3] + ' ' + x[5] + ' ' + x[4]).includes(q)) : L;
+      $('ingTb').innerHTML = V.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[2]) + '<br><small style="color:var(--t2)">' + esc(x[1]) + '</small></td><td>' + esc(x[3]) + '</td><td>' + esc(x[5]) + '</td><td style="white-space:normal;min-width:90px">' + (x[6] ? esc(corto(x[6])) : '<span style="color:var(--t2)">Sin nombre</span>') + '</td><td style="color:' + (x[8] ? G_ENF : G_TAR) + ';font-weight:700">' + esc(x[7] ? fechaBonita(x[7]).replace(/\/\d{4}$/, '') : '–') + '</td></tr>').join('');
+      $('ingCnt').textContent = V.length + ' de ' + L.length + ' suministros · color de "Previsto": verde = en fecha, naranja = tarde';
+    };
+    $('ingBus').addEventListener('input', pinta); pinta();
+    const visibles = () => { const q = normN($('ingBus').value); return { q: $('ingBus').value.trim(), V: q ? L.filter(x => normN(x[6] + ' ' + x[3] + ' ' + x[5] + ' ' + x[4]).includes(q)) : L }; };
+    $('ingWa').onclick = () => { const v = visibles(); pdfIngAp(f, v.V, ambito, v.q, true); };
+    $('ingDesc').onclick = () => { const v = visibles(); pdfIngAp(f, v.V, ambito, v.q, false); };
+  }
+  function textoIngAp(f, L, ambito, q){
+    const enf = L.filter(x => x[8]).length, ofs = {};
+    L.forEach(x => ofs[x[2]] = (ofs[x[2]] || 0) + 1);
+    const top = Object.keys(ofs).sort((a, b) => ofs[b] - ofs[a]).slice(0, 5);
+    return ['*Autoproductores · Ingresados el ' + fechaBonita(f) + '*\n' + ambito + (q ? ' · filtro: _' + q + '_' : ''),
+      '📷 Total ingresados: *' + L.length + '*\n✅ En fecha: *' + enf + '* (' + pctTxt(enf, L.length) + ')\n⏰ Tarde: *' + (L.length - enf) + '*',
+      (top.length > 1 ? '*Por oficina:*' + top.map(o => '\n• ' + o + ': *' + ofs[o] + '*').join('') + (Object.keys(ofs).length > 5 ? '\n• Otras: *' + (L.length - top.reduce((a, o) => a + ofs[o], 0)) + '*' : '') : ''),
+      'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].filter(Boolean).join('\n\n');
+  }
+  async function pdfIngAp(f, L, ambito, q, compartir){
+    const b1 = $('ingWa'), b2 = $('ingDesc'); b1.disabled = b2.disabled = true; const t0 = b1.textContent; b1.textContent = '⏳ Generando PDF…';
+    try {
+      if (!L.length) throw new Error('No hay suministros para el PDF');
+      await libsPdf();
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const W = 210, M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [22, 119, 74], NAR = [224, 150, 42], GRIS = [106, 116, 144];
+      const enf = L.filter(x => x[8]).length, ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2);
+      const lecs = new Set(L.filter(x => x[6]).map(x => x[6])).size, its = new Set(L.map(x => x[2] + '|' + x[3])).size;
+      doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
+      try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text('Autoproductores · Ingresados el ' + fechaBonita(f), M + 23, 12);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(ambito + (q ? '   ·   Filtro: ' + q : '') + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
+      doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
+      const pe = Math.round(enf * 100 / L.length);
+      const kp = [['Total ingresados', String(L.length), AZUL], ['En fecha', enf + ' (' + pe + '%)', VERDE], ['Tarde', String(L.length - enf), NAR], ['Itinerarios', String(its), GRIS], ['Lectores', String(lecs), GRIS]];
+      const bw = (W - 2*M - 4*3) / 5; let y = 34;
+      kp.forEach((k, i) => { const x = M + i * (bw + 3);
+        doc.setDrawColor(213,219,231); doc.setFillColor(247,249,252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+        doc.setTextColor(...k[2]); doc.setFont('helvetica','bold'); doc.setFontSize(k[1].length > 8 ? 12 : 15); doc.text(k[1], x + bw/2, y + 9, { align: 'center' });
+        doc.setTextColor(...GRIS); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.text(k[0], x + bw/2, y + 14.5, { align: 'center' }); });
+      y += 26;
+      const estilo = { theme: 'grid', margin: { left: M, right: M }, styles: { fontSize: 8, cellPadding: 1.6, lineColor: [221,226,236], lineWidth: 0.2, textColor: [26,34,56] },
+                       headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247,249,252] } };
+      const titulo = s => { if (y > 265) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+      // Resumen por oficina
+      const ofs = {}; L.forEach(x => { const k = x[2]; const o = ofs[k] || (ofs[k] = { r: x[1], n: 0, e: 0 }); o.n++; if (x[8]) o.e++; });
+      const OF = Object.keys(ofs).sort((a, b) => ofs[b].n - ofs[a].n);
+      if (OF.length > 1) {
+        titulo('Resumen por oficina (' + OF.length + ')');
+        doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Oficina','Región','Ingresados','En fecha','Tarde','% en fecha']],
+          body: OF.map(k => [k, ofs[k].r, ofs[k].n, ofs[k].e, ofs[k].n - ofs[k].e, Math.round(ofs[k].e * 100 / ofs[k].n) + '%']),
+          columnStyles: { 2:{halign:'center', fontStyle:'bold'}, 3:{halign:'center', textColor: VERDE}, 4:{halign:'center', textColor: [180,110,10]}, 5:{halign:'center'} } }));
+        y = doc.lastAutoTable.finalY + 9;
+      }
+      titulo('Detalle de suministros ingresados (' + L.length + ')');
+      doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Hora','Región','Oficina','Itin.','NIS','Medidor','Lector','Previsto','Estado']],
+        body: L.map(x => [x[0], x[1], x[2], x[3], x[4], x[5], x[6] || 'Sin nombre', x[7] ? fechaBonita(x[7]) : '-', x[8] ? 'En fecha' : 'Tarde']),
+        columnStyles: { 0:{halign:'center'}, 3:{halign:'center'}, 4:{halign:'center'}, 7:{halign:'center'}, 8:{halign:'center', fontStyle:'bold'} },
+        didParseCell: d => { if (d.section === 'body' && d.column.index === 8) d.cell.styles.textColor = d.cell.raw === 'En fecha' ? VERDE : [180,110,10]; } }));
+      y = doc.lastAutoTable.finalY + 8;
+      if (y > 280) { doc.addPage(); y = 15; }
+      doc.setTextColor(...GRIS); doc.setFontSize(8.5); doc.setFont('helvetica','italic');
+      doc.text('Nota: "En fecha" = ingresado el mismo día previsto o antes. "Tarde" = ingresado después de la fecha prevista. "Sin nombre" = la hoja no tiene lector anotado.', M, y, { maxWidth: W - 2*M });
+      const n = doc.getNumberOfPages();
+      for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica','normal');
+        doc.text('COMSEGSA Lecturas · App de Supervisores · Autoproductores', M, 290); doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' }); }
+      const sufijo = ambito.replace(/^Región /, '').replace(/^Todas las regiones$/, 'Todas').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_');
+      await compartirArchivo(doc.output('blob'), 'Ingresados_Autoproductores_' + f + '_' + sufijo + '.pdf', textoIngAp(f, L, ambito, q), compartir);
+    } catch (e) { toast('⚠ ' + e.message, 5000); }
+    finally { b1.disabled = b2.disabled = false; b1.textContent = t0; }
+  }
   function pintarCalAp(){
     const r = $('fReg').value, o = $('fOf').value, ym = AD.mes, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate();
     const pd = {};
@@ -1253,7 +1409,7 @@
   function cargarAp(forzar){
     const ym = $('aMes').value || mesActual();
     $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
-    api('autoprod', [PIN, ym]).then(d => { AD = d; infoAp(); pintarAp(); if (forzar) toast('✓ Autoproductores actualizado'); })
+    api('autoprod', [PIN, ym]).then(d => { AD = d; AING = {}; infoAp(); pintarAp(); if (forzar) toast('✓ Autoproductores actualizado'); })
       .catch(e => { $('alista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + '</div>'; toast('⚠ ' + e.message, 5000); })
       .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
   }
@@ -1283,7 +1439,7 @@
 
   function pintarAp(){
     if (!AD) return;
-    pintarCalAp();
+    pintarCalAp(); pintarGrafAp();
     const { ofs, t, lect } = aDatos(); let { pend } = aDatos();
     if (ADIA && (AFILTRO === 'urgentes' || AFILTRO === 'vencidos')) pend = pend.filter(g => g.fp === ADIA);
     $('akExig').textContent = t.exig; $('akIng').textContent = pctTxt(t.ing, t.exig);
