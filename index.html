@@ -1320,20 +1320,44 @@
       });
       $('alista').innerHTML = h; return;
     }
-    // Cumplimiento por lector (los que ingresaron fotos en el mes)
-    const L = lect.filter(l => !q || normN(l.n).includes(normN(q))).sort((a, b) => (a.enf / a.ing) - (b.enf / b.ing) || b.ing - a.ing);
-    if (!L.length) { $('alista').innerHTML = '<div class="vacio">Sin ingresos en este mes</div>'; return; }
+    // Por lector: los que ingresaron fotos y los que solo tienen pendientes
+    const LT = lectoresAp(lect, aDatos().pend).filter(l => !q || normN(l.n).includes(normN(q)));
+    h += '<div class="grp" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">Ordenar:' +
+         '<button type="button" class="aOrd" data-o="pend" style="border:0;border-radius:8px;padding:4px 10px;font-weight:800;font-family:inherit;' + (AORDEN === 'pend' ? 'background:var(--azul2);color:#fff' : 'background:#fff;color:var(--azul2)') + '">🚨 Más pendientes</button>' +
+         '<button type="button" class="aOrd" data-o="of" style="border:0;border-radius:8px;padding:4px 10px;font-weight:800;font-family:inherit;' + (AORDEN === 'of' ? 'background:var(--azul2);color:#fff' : 'background:#fff;color:var(--azul2)') + '">🏢 Por oficina</button></div>';
+    const engancha = () => document.querySelectorAll('#alista .aOrd').forEach(b => b.onclick = () => { AORDEN = b.dataset.o; pintarAp(); });
+    if (!LT.length) { $('alista').innerHTML = h + '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : 'Sin ingresos ni pendientes en este mes') + '</div>'; engancha(); return; }
+    const pctL = l => l.ing ? l.enf / l.ing : 0;
+    if (AORDEN === 'pend') LT.sort((a, b) => b.ps - a.ps || pctL(a) - pctL(b) || a.n.localeCompare(b.n));
+    else LT.sort((a, b) => a.o.localeCompare(b.o) || b.ps - a.ps || pctL(a) - pctL(b));
     let grupo = null;
-    L.sort((a, b) => a.o.localeCompare(b.o) || (a.enf / a.ing) - (b.enf / b.ing)).forEach(l => {
-      if (l.o !== grupo) { grupo = l.o; h += '<div class="grp">' + esc(l.o) + '</div>'; }
-      const pp = Math.round(l.enf * 100 / l.ing);
-      h += '<div class="it" data-n="' + esc(l.o + '|' + l.n) + '"><div class="av ' + (pp >= 90 ? 'v' : pp >= 70 ? 'n' : 'r') + '" style="font-size:12px">' + pp + '%</div><div class="tx"><b>' + esc(l.n) + '</b><small>' + l.ing + ' fotos ingresadas</small>' +
-           '<div class="bd"><span class="b si">En fecha ' + l.enf + '</span>' + (l.tarde ? '<span class="b al">Tarde ' + l.tarde + ' · prom. ' + (l.dias / l.tarde).toFixed(1) + ' días</span>' : '') + '</div></div></div>';
+    LT.forEach(l => {
+      if (AORDEN === 'of' && l.o !== grupo) { grupo = l.o; h += '<div class="grp">' + esc(l.o) + '</div>'; }
+      const pp = l.ing ? Math.round(l.enf * 100 / l.ing) : 0;
+      const av = l.ing ? '<div class="av ' + (pp >= 90 ? 'v' : pp >= 70 ? 'n' : 'r') + '" style="font-size:12px">' + pp + '%</div>' : '<div class="av r" style="font-size:12px">' + l.ps + '</div>';
+      h += '<div class="it" data-n="' + esc(l.o + '|' + l.n) + '">' + av + '<div class="tx"><b>' + esc(l.n) + '</b><small>' + (AORDEN === 'pend' ? esc(l.o) + ' · ' : '') + (l.ing ? l.ing + ' fotos ingresadas' : 'Sin fotos ingresadas en el mes') + '</small>' +
+           '<div class="bd">' + (l.ps ? '<span class="b no">🚨 ' + l.ps + ' sin fotos · ' + l.pg + ' itin.</span>' : '<span class="b si">Sin pendientes</span>') + (l.ing ? '<span class="b si">En fecha ' + l.enf + '</span>' : '') + (l.tarde ? '<span class="b al">Tarde ' + l.tarde + ' · prom. ' + (l.dias / l.tarde).toFixed(1) + ' días</span>' : '') + '</div></div></div>';
     });
-    $('alista').innerHTML = h;
-    $('alista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleLecAp(lect.find(l => (l.o + '|' + l.n) === el.dataset.n)));
+    $('alista').innerHTML = h; engancha();
+    $('alista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleLecAp(LT.find(l => (l.o + '|' + l.n) === el.dataset.n)));
   }
 
+  let AORDEN = 'pend';
+  const lecValido = n => !!n && !/verificar|sin nombre|^n\/?a$/i.test(n);
+  function lectoresAp(lect, pend){
+    const m = {};
+    lect.forEach(l => m[l.o + '|' + l.n] = Object.assign({}, l, { ps: 0, pg: 0 }));
+    pend.filter(g => lecValido(g.lec)).forEach(g => {
+      const k = g.o + '|' + g.lec;
+      const x = m[k] || (m[k] = { n: g.lec, o: g.o, r: g.r, ing: 0, enf: 0, tarde: 0, dias: 0, ps: 0, pg: 0 });
+      x.ps += g.s.length; x.pg++;
+    });
+    return Object.keys(m).map(k => m[k]);
+  }
+  function lectorDeAp(nombre, of, r){
+    const l = AD.lectores.find(x => x.n === nombre && x.o === of) || AD.lectores.find(x => x.n === nombre);
+    return l || { n: nombre, o: of, r: r, ing: 0, enf: 0, tarde: 0, dias: 0 };
+  }
   function mensajeAp(lec, grupos){
     const nom = lec.split(' ')[0], p = [], tot = grupos.reduce((t, g) => t + g.s.length, 0);
     p.push('*Hola ' + nom + ', buen día.*');
@@ -1356,11 +1380,15 @@
     h += '<div class="sec"><h4>' + g.s.length + ' suministro' + (g.s.length > 1 ? 's' : '') + ' sin fotos</h4>' + g.s.map(s => '<p>NIS <b>' + esc(s[0]) + '</b> · Medidor ' + esc(s[1]) + '</p>').join('') + '</div>';
     const otros = AD.pend.filter(x => x.lec && x.lec === g.lec);
     h += botonesWa(g.lec, otros.length ? otros : [g]);
+    if (lecValido(g.lec)) h += '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px">📄 Reporte en PDF de ' + esc(corto(g.lec)) + '</div>' +
+         '<button class="btn" type="button" id="apLecWa" style="width:100%;background:#1FA855;padding:14px">💬 Compartir PDF por WhatsApp</button>' +
+         '<button class="btn sec" type="button" id="apLecDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>';
     h += '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
     $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    if (lecValido(g.lec)) { const l = lectorDeAp(g.lec, g.o, g.r); $('apLecWa').onclick = () => pdfLecAp(l, true); $('apLecDesc').onclick = () => pdfLecAp(l, false); }
   }
   function detalleLecAp(l){
-    const pp = Math.round(l.enf * 100 / l.ing), pend = AD.pend.filter(x => x.lec === l.n);
+    const pp = l.ing ? Math.round(l.enf * 100 / l.ing) : 0, pend = AD.pend.filter(x => x.lec === l.n);
     let h = '<h3>' + esc(l.n) + '</h3><div class="sub">' + esc(l.o) + ' · ' + esc(l.r) + ' · ' + nomMes(AD.mes) + '</div>';
     h += '<div class="sec"><p>Fotos ingresadas: <b>' + l.ing + '</b></p><p>En fecha: <b>' + l.enf + '</b> (' + pp + '%)</p><p>Tarde: <b>' + l.tarde + '</b>' + (l.tarde ? ' · promedio ' + (l.dias / l.tarde).toFixed(1) + ' días de atraso' : '') + '</p></div>';
     if (pend.length) h += '<div class="sec"><h4>Pendientes sin fotos</h4>' + pend.map(g => '<p>Itinerario <b>' + esc(g.it) + '</b> · ' + esc(fechaBonita(g.fp)) + ' · ' + g.s.length + ' suministro(s)</p>').join('') + '</div>' + botonesWa(l.n, pend);
@@ -1389,7 +1417,7 @@
     }
   }
   function textoLecAp(l, pend){
-    const pp = Math.round(l.enf * 100 / l.ing), tot = pend.reduce((t, g) => t + g.s.length, 0);
+    const pp = l.ing ? Math.round(l.enf * 100 / l.ing) : 0, tot = pend.reduce((t, g) => t + g.s.length, 0);
     return ['*Autoproductores · ' + l.n + '*\nOficina: *' + l.o + '* · Mes: *' + nomMes(AD.mes) + '*',
       '📷 Fotos ingresadas: *' + l.ing + '*\n✅ En fecha: *' + l.enf + '* (' + pp + '%)\n⏰ Tarde: *' + l.tarde + '*' + (l.tarde ? ' · promedio *' + (l.dias / l.tarde).toFixed(1) + '* días de atraso' : '') +
       '\n🚨 Pendientes sin fotos: *' + tot + '*' + (tot ? ' en *' + pend.length + '* itinerario' + (pend.length > 1 ? 's' : '') : ''),
@@ -1402,7 +1430,7 @@
       const pend = AD.pend.filter(x => x.lec === l.n).sort((a, b) => a.fp.localeCompare(b.fp));
       const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
       const W = 210, M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
-      const pp = Math.round(l.enf * 100 / l.ing), tot = pend.reduce((t, g) => t + g.s.length, 0);
+      const pp = l.ing ? Math.round(l.enf * 100 / l.ing) : 0, tot = pend.reduce((t, g) => t + g.s.length, 0);
       const ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2);
       doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
       try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
