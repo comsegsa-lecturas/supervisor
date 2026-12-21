@@ -83,6 +83,24 @@
   .modos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:14px;padding:5px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .modos button{border:0;background:none;border-radius:10px;padding:10px 4px;font-size:12.5px;line-height:1.2;font-weight:800;color:var(--t2);font-family:inherit}
   .modos button.on{background:var(--azul);color:#fff}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr) 1.15fr;gap:4px}
+  .cal .ch{font-size:11px;font-weight:800;color:var(--t2);text-align:center;padding:2px 0}
+  .cal .cd{border-radius:8px;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;cursor:pointer;position:relative;border:1px solid transparent}
+  .cal .cd b{font-weight:700}
+  .cal .cd span{font-size:10.5px;font-weight:800;background:#1E9E55;color:#fff;border-radius:8px;padding:0 5px;margin-top:1px}
+  .cal .cd.si{background:#CDEFD8;color:#0B6B3D}.cal .cd.no{background:#F8DCDC;color:#9A3B3B}.cal .cd.dom{background:#E6E8EE;color:#8A92A6}
+  .cal .cd.fut{background:#fff;border-color:#E3E7EF;color:#A0A8BA}.cal .cd.vac{cursor:default}
+  .cal .cd.hoy{border:2px solid var(--azul2)}.cal .cd.sel{box-shadow:0 0 0 3px rgba(11,47,143,.35)}
+  .cal .sem{background:#F2F4F8;font-size:12px;font-weight:800;color:var(--t2);cursor:default}
+  .cal .cd.sem.ok{background:#E6F5EC;color:#0B6B3D}.cal .cd.sem.med{background:#FFF1DC;color:#8A4B00}
+  .cal .cd.sem small{font-size:10px;font-weight:600}
+  .cal .cd.sem em{font-style:normal;font-size:10.5px;font-weight:800}
+  .cal .cd.sem.mal{background:#F8DCDC;color:#9A3B3B}
+  .cal7{grid-template-columns:repeat(7,1fr)}
+  .cal .cd span.rj{background:#E60000}.cal .cd span.gr2{background:#A0A8BA}
+  .cal .cd.vac2{cursor:default;color:#C0C6D4}
+  .leyenda{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:var(--t2)}
+  .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
   .oculto{display:none!important}
 </style>
 </head>
@@ -210,6 +228,7 @@
         <div class="pct"><span id="apctTxt">Autoproductores</span><span id="apctNum">–</span></div>
         <div class="barra"><i id="apctBar"></i></div>
       </div>
+      <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 8px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em">📅 Calendario por fecha prevista</h2><div id="aCal"></div></div>
       <div class="chips" id="achips">
         <button type="button" data-f="urgentes" class="on">🚨 Leído sin fotos</button>
         <button type="button" data-f="vencidos">Vencidos</button>
@@ -236,6 +255,7 @@
         <div class="pct"><span id="ppctTxt">Meta</span><span id="ppctNum">–</span></div>
         <div class="barra"><i id="ppctBar"></i></div>
       </div>
+      <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 8px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em">📅 Calendario del mes</h2><div id="pCal"></div></div>
       <div class="chips" id="pchips">
         <button type="button" data-f="cumpl" class="on">Cumplimiento por oficina</button>
         <button type="button" data-f="lista">Realizados</button>
@@ -1195,8 +1215,41 @@
   let AD = null, AFILTRO = 'urgentes';
   const nomMes = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' ' + y; };
   function prepAp(){ $('aMes').max = mesActual(); if (!$('aMes').value) $('aMes').value = mesActual(); }
-  $('aMes').onchange = () => cargarAp(false);
+  $('aMes').onchange = () => { ADIA = ''; cargarAp(false); };
   function infoAp(){ if (AD && MODO === 'ap') $('actInfo').textContent = 'Autoproductores · ' + nomMes(AD.mes) + ' · actualizado a las ' + AD.hora; }
+
+  /* ---------- Calendario por fecha prevista ---------- */
+  let ADIA = '';
+  function pintarCalAp(){
+    const r = $('fReg').value, o = $('fOf').value, ym = AD.mes, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate();
+    const pd = {};
+    (AD.dias || []).filter(x => (!r || x.r === r) && (!o || x.o === o)).forEach(x => {
+      const t = pd[x.f] || (pd[x.f] = { sum: 0, ing: 0, pend: 0 }); t.sum += x.sum; t.ing += x.enf + x.tarde; t.pend += x.pend; });
+    const ini = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    let h = '<div class="cal cal7"><div class="ch">L</div><div class="ch">M</div><div class="ch">M</div><div class="ch">J</div><div class="ch">V</div><div class="ch">S</div><div class="ch">D</div>';
+    for (let i = 0; i < ini; i++) h += '<div class="cd vac"></div>';
+    for (let d = 1; d <= nd; d++) {
+      const f = ym + '-' + String(d).padStart(2, '0'), t = pd[f], dom = (ini + d - 1) % 7 === 6;
+      let cls = 'vac2', cont = '';
+      if (t) {
+        if (f > AD.hoy) { cls = 'fut'; cont = '<span class="gr2">' + t.sum + '</span>'; }
+        else { cls = t.pend ? 'no' : 'si'; cont = (t.ing ? '<span>✓' + t.ing + '</span>' : '') + (t.pend ? '<span class="rj">✗' + t.pend + '</span>' : ''); }
+      } else if (dom) cls = 'dom';
+      h += '<div class="cd ' + cls + (f === AD.hoy ? ' hoy' : '') + (f === ADIA ? ' sel' : '') + '" data-f="' + f + '"><b>' + d + '</b>' + cont + '</div>';
+    }
+    h += '</div><div class="leyenda"><span><i style="background:#CDEFD8"></i>Todo ingresado</span><span><i style="background:#F8DCDC"></i>Con pendientes</span><span><i style="background:#fff;border:1px solid #D5DBE7"></i>Previstos por venir</span><span><i style="background:#E6E8EE"></i>Domingo</span></div>' +
+         '<p style="font-size:11.5px;color:var(--t2);margin:6px 0 0">Cada día es la <b>fecha prevista</b>: <b style="color:#0B6B3D">✓</b> ingresados · <b style="color:#B00000">✗</b> pendientes sin fotos. Toca un día rojo para ver sus pendientes.</p>';
+    $('aCal').innerHTML = h;
+    $('aCal').querySelectorAll('.cd[data-f]').forEach(el => el.onclick = () => {
+      const f = el.dataset.f, t = pd[f];
+      if (!t) return;
+      if (!t.pend || f > AD.hoy) return toast(fechaBonita(f) + ': ' + t.sum + ' previstos · ' + t.ing + ' ingresados' + (t.pend ? ' · ' + t.pend + ' por ingresar' : ' ✓'));
+      ADIA = ADIA === f ? '' : f;
+      const hayL = AD.pend.some(g => g.fp === f && g.t === 'L' && (!r || g.r === r) && (!o || g.o === o));
+      ponAFiltro(hayL ? 'urgentes' : 'vencidos');
+    });
+  }
+
   function cargarAp(forzar){
     const ym = $('aMes').value || mesActual();
     $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
@@ -1221,7 +1274,7 @@
   document.querySelectorAll('#achips button').forEach(b => b.onclick = () => ponAFiltro(b.dataset.f));
   document.querySelectorAll('#modoAp .kpi').forEach(k => k.onclick = () => ponAFiltro(k.dataset.f));
   function ponAFiltro(f){
-    AFILTRO = f;
+    AFILTRO = f; if (f !== 'urgentes' && f !== 'vencidos') ADIA = '';
     document.querySelectorAll('#achips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
     document.querySelectorAll('#modoAp .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === f));
     pintarAp();
@@ -1230,7 +1283,9 @@
 
   function pintarAp(){
     if (!AD) return;
-    const { ofs, t, lect, pend } = aDatos();
+    pintarCalAp();
+    const { ofs, t, lect } = aDatos(); let { pend } = aDatos();
+    if (ADIA && (AFILTRO === 'urgentes' || AFILTRO === 'vencidos')) pend = pend.filter(g => g.fp === ADIA);
     $('akExig').textContent = t.exig; $('akIng').textContent = pctTxt(t.ing, t.exig);
     $('akEnf').textContent = pctTxt(t.enf, t.exig); $('akUrg').textContent = t.pl;
     const p = t.exig ? Math.round(t.enf * 100 / t.exig) : 0;
@@ -1242,7 +1297,9 @@
     if (AFILTRO === 'urgentes' || AFILTRO === 'vencidos') {
       const tipo = AFILTRO === 'urgentes' ? 'L' : 'V';
       const L = pend.filter(g => g.t === tipo && (!q || g.it.includes(q) || g.ctrl.includes(q) || normN(g.lec).includes(normN(q)) || g.s.some(s => s[0].includes(q) || s[1].toUpperCase().includes(q))));
-      if (!L.length) { $('alista').innerHTML = '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : tipo === 'L' ? '🎉 No hay itinerarios leídos sin fotos' : '🎉 No hay pendientes vencidos') + '</div>'; return; }
+      if (ADIA) h += '<div class="grp" style="display:flex;justify-content:space-between;align-items:center">📅 Previstos el ' + esc(fechaBonita(ADIA)) + '<button type="button" id="aQuitaDia" style="border:0;background:#fff;border-radius:8px;padding:4px 10px;font-weight:800;color:var(--azul2);font-family:inherit">✕ Ver todo el mes</button></div>';
+      const quita = () => { if ($('aQuitaDia')) $('aQuitaDia').onclick = () => { ADIA = ''; pintarAp(); }; };
+      if (!L.length) { $('alista').innerHTML = h + '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : tipo === 'L' ? '🎉 No hay itinerarios leídos sin fotos' : '🎉 No hay pendientes vencidos') + '</div>'; quita(); return; }
       let grupo = null;
       L.sort((a, b) => a.o.localeCompare(b.o) || a.fp.localeCompare(b.fp) || a.it.localeCompare(b.it, undefined, { numeric: true })).forEach(g => {
         if (g.o !== grupo) { grupo = g.o; h += '<div class="grp">' + esc(g.o) + '</div>'; }
@@ -1250,7 +1307,7 @@
         h += '<div class="it" data-k="' + esc(g.o + '|' + g.it + '|' + g.fp + '|' + g.t) + '"><div class="av ' + (tipo === 'L' ? 'r' : 'n') + '">' + g.s.length + '</div><div class="tx"><b>Itinerario ' + esc(g.it) + '</b><small>Previsto ' + esc(fechaBonita(g.fp)) + (dias ? ' · ' + dias + ' día' + (dias > 1 ? 's' : '') + ' de atraso' : '') + '</small>' +
              '<div class="bd"><span class="b ' + (tipo === 'L' ? 'no' : 'al') + '">' + g.s.length + ' sin fotos</span>' + (g.lec ? '<span class="b gr">' + esc(corto(g.lec)) + '</span>' : '<span class="b gr">Lector sin identificar</span>') + '</div></div></div>';
       });
-      $('alista').innerHTML = h;
+      $('alista').innerHTML = h; quita();
       $('alista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleAp(pend.find(g => (g.o + '|' + g.it + '|' + g.fp + '|' + g.t) === el.dataset.k)));
       return;
     }
@@ -1307,8 +1364,84 @@
     let h = '<h3>' + esc(l.n) + '</h3><div class="sub">' + esc(l.o) + ' · ' + esc(l.r) + ' · ' + nomMes(AD.mes) + '</div>';
     h += '<div class="sec"><p>Fotos ingresadas: <b>' + l.ing + '</b></p><p>En fecha: <b>' + l.enf + '</b> (' + pp + '%)</p><p>Tarde: <b>' + l.tarde + '</b>' + (l.tarde ? ' · promedio ' + (l.dias / l.tarde).toFixed(1) + ' días de atraso' : '') + '</p></div>';
     if (pend.length) h += '<div class="sec"><h4>Pendientes sin fotos</h4>' + pend.map(g => '<p>Itinerario <b>' + esc(g.it) + '</b> · ' + esc(fechaBonita(g.fp)) + ' · ' + g.s.length + ' suministro(s)</p>').join('') + '</div>' + botonesWa(l.n, pend);
+    h += '<div class="lbPdf" style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px">📄 Reporte en PDF del lector</div>' +
+         '<button class="btn" type="button" id="apLecWa" style="width:100%;background:#1FA855;padding:14px">💬 Compartir PDF por WhatsApp</button>' +
+         '<button class="btn sec" type="button" id="apLecDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>';
     h += '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
     $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    $('apLecWa').onclick = () => pdfLecAp(l, true);
+    $('apLecDesc').onclick = () => pdfLecAp(l, false);
+  }
+
+
+  /* ---------- PDF de un lector (Autoproductores) ---------- */
+  async function compartirArchivo(blob, nombre, texto, compartir){
+    const archivo = new File([blob], nombre, { type: 'application/pdf' });
+    if (compartir && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      try { navigator.clipboard && navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
+      try { await navigator.share({ files: [archivo], title: nombre.replace('.pdf', ''), text: texto }); toast('📋 El mensaje quedó copiado. En el chat de WhatsApp mantén presionado y toca «Pegar».', 7000); }
+      catch (e) { if (e.name !== 'AbortError') throw e; }
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      if (compartir) { try { navigator.clipboard && navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {} }
+      toast(compartir ? 'El PDF se descargó y el mensaje quedó copiado. Envíalo desde WhatsApp › Adjuntar › Documento.' : '✓ PDF descargado', 6000);
+    }
+  }
+  function textoLecAp(l, pend){
+    const pp = Math.round(l.enf * 100 / l.ing), tot = pend.reduce((t, g) => t + g.s.length, 0);
+    return ['*Autoproductores · ' + l.n + '*\nOficina: *' + l.o + '* · Mes: *' + nomMes(AD.mes) + '*',
+      '📷 Fotos ingresadas: *' + l.ing + '*\n✅ En fecha: *' + l.enf + '* (' + pp + '%)\n⏰ Tarde: *' + l.tarde + '*' + (l.tarde ? ' · promedio *' + (l.dias / l.tarde).toFixed(1) + '* días de atraso' : '') +
+      '\n🚨 Pendientes sin fotos: *' + tot + '*' + (tot ? ' en *' + pend.length + '* itinerario' + (pend.length > 1 ? 's' : '') : ''),
+      'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
+  }
+  async function pdfLecAp(l, compartir){
+    const b1 = $('apLecWa'), b2 = $('apLecDesc'); b1.disabled = b2.disabled = true; const t0 = b1.textContent; b1.textContent = '⏳ Generando PDF…';
+    try {
+      await libsPdf();
+      const pend = AD.pend.filter(x => x.lec === l.n).sort((a, b) => a.fp.localeCompare(b.fp));
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const W = 210, M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
+      const pp = Math.round(l.enf * 100 / l.ing), tot = pend.reduce((t, g) => t + g.s.length, 0);
+      const ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2);
+      doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
+      try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text('Ingreso de Fotos de Autoproductores · Lector', M + 23, 12);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(l.n + '   ·   ' + l.o + ' (' + l.r + ')   ·   ' + nomMes(AD.mes) + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
+      doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
+      const col = v => v >= 90 ? VERDE : v >= 70 ? NAR : ROJO;
+      const kp = [['Fotos ingresadas', String(l.ing), AZUL], ['En fecha', l.enf + ' (' + pp + '%)', col(pp)], ['Tarde', String(l.tarde), NAR],
+                  ['Prom. días de atraso', l.tarde ? (l.dias / l.tarde).toFixed(1) : '0', GRIS], ['Pendientes sin fotos', String(tot), tot ? ROJO : VERDE]];
+      const bw = (W - 2*M - 4*3) / 5; let y = 34;
+      kp.forEach((k, i) => { const x = M + i * (bw + 3);
+        doc.setDrawColor(213,219,231); doc.setFillColor(247,249,252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+        doc.setTextColor(...k[2]); doc.setFont('helvetica','bold'); doc.setFontSize(k[1].length > 8 ? 12 : 15); doc.text(k[1], x + bw/2, y + 9, { align: 'center' });
+        doc.setTextColor(...GRIS); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.text(k[0], x + bw/2, y + 14.5, { align: 'center' }); });
+      y += 26;
+      const estilo = { theme: 'grid', margin: { left: M, right: M }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [221,226,236], lineWidth: 0.2, textColor: [26,34,56] },
+                       headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247,249,252] } };
+      const titulo = s => { if (y > 265) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+      titulo('Itinerarios con suministros sin fotos (' + pend.length + ')');
+      if (pend.length) {
+        doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Itinerario','Control','Fecha prevista','Días de atraso','Estado','Suministros']],
+          body: pend.map(g => [g.it, g.ctrl, fechaBonita(g.fp), Math.max(0, Math.round((new Date(AD.hoy) - new Date(g.fp)) / 864e5)), g.t === 'L' ? 'Itinerario leído' : 'Vencido', g.s.length]),
+          columnStyles: { 0:{halign:'center'}, 1:{halign:'center'}, 2:{halign:'center'}, 3:{halign:'center', textColor: ROJO, fontStyle:'bold'}, 5:{halign:'center', fontStyle:'bold'} } }));
+        y = doc.lastAutoTable.finalY + 9;
+        titulo('Detalle de suministros sin fotos (' + tot + ')');
+        const filas = []; pend.forEach(g => g.s.forEach(s => filas.push([g.it, fechaBonita(g.fp), s[0], s[1]])));
+        doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Itinerario','Fecha prevista','NIS','Medidor']], body: filas,
+          columnStyles: { 0:{halign:'center'}, 1:{halign:'center'}, 2:{halign:'center'} } }));
+        y = doc.lastAutoTable.finalY + 9;
+      } else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.text('No tiene suministros pendientes de fotos.', M, y + 3); y += 11; }
+      doc.setTextColor(...GRIS); doc.setFontSize(8.5); doc.setFont('helvetica','italic');
+      doc.text('Nota: "En fecha" = fotos ingresadas el mismo día previsto o antes. "Tarde" = ingresadas después de la fecha prevista.', M, Math.min(y, 280), { maxWidth: W - 2*M });
+      const n = doc.getNumberOfPages();
+      for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica','normal');
+        doc.text('COMSEGSA Lecturas · App de Supervisores · Autoproductores', M, 290); doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' }); }
+      const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+      await compartirArchivo(doc.output('blob'), 'Autoproductores_' + limpio(l.n) + '_' + AD.mes + '.pdf', textoLecAp(l, pend), compartir);
+    } catch (e) { toast('⚠ ' + (e.message || 'No se pudo generar el PDF'), 5000); }
+    finally { b1.disabled = b2.disabled = false; b1.textContent = t0; }
   }
 
   $('acopiar').onclick = () => {
@@ -1392,7 +1525,7 @@
      ========================================================= */
   let PD = null, PFILTRO = 'cumpl', PE_FOTOS = { listado: '', grupo: '' }, PE_GPS = null;
   function prepPe(){ $('pMes').max = mesActual(); if (!$('pMes').value) $('pMes').value = mesActual(); }
-  $('pMes').onchange = () => cargarPe(false);
+  $('pMes').onchange = () => { PDIA = ''; cargarPe(false); };
   function infoPe(){ if (PD && MODO === 'pe') $('actInfo').textContent = 'Puntos de encuentro · ' + nomMes(PD.mes) + ' · actualizado a las ' + PD.hora; }
   function cargarPe(forzar){
     const ym = $('pMes').value || mesActual();
@@ -1409,6 +1542,14 @@
     while (l <= fin) { out.push(l); const d = new Date(l + 'T12:00:00'); d.setDate(d.getDate() + 7); l = d.toISOString().slice(0, 10); }
     return out;
   }
+  /* Meta progresiva de una semana (por oficina): solo cuentan los días hábiles (lunes a sábado)
+     que caen dentro del mes y que ya pasaron. Ej.: meta 2 → lunes 0, miércoles 1, sábado 2. */
+  function esperado(lun){
+    let n = 0;
+    for (let i = 0; i < 6; i++) { const d = new Date(lun + 'T12:00:00'); d.setDate(d.getDate() + i); const f = d.toISOString().slice(0, 10);
+      if (f.slice(0, 7) === PD.mes && f <= PD.hoy) n++; }
+    return Math.round(PD.meta * n / 6);
+  }
   function pDatos(){
     const r = $('fReg').value, o = $('fOf').value;
     const ofs = (r ? EST[r] : Object.keys(EST).flatMap(k => EST[k])).filter(x => !o || x === o);
@@ -1417,7 +1558,10 @@
     const filas = ofs.map(of => {
       const P = pts.filter(p => p.o === of);
       const semana = actual ? P.filter(p => lunes(p.f) === actual).length : null;
-      return { o: of, r: Object.keys(EST).find(k => EST[k].includes(of)), n: P.length, meta: PD.meta * sem.length, semana, asis: P.reduce((t, p) => t + p.n, 0) };
+      // Meta del mes = suma de las metas progresivas de cada semana; lo hecho se cuenta semana por semana (sin pasar la meta de cada una)
+      const meta = sem.reduce((t, l) => t + esperado(l), 0);
+      const hechos = sem.reduce((t, l) => t + Math.min(P.filter(p => lunes(p.f) === l).length, esperado(l)), 0);
+      return { o: of, r: Object.keys(EST).find(k => EST[k].includes(of)), n: P.length, meta, hechos, metaSem: actual ? esperado(actual) : 0, semana, asis: P.reduce((t, p) => t + p.n, 0) };
     });
     return { ofs, pts, sem, actual, filas };
   }
@@ -1425,7 +1569,7 @@
   document.querySelectorAll('#pchips button').forEach(b => b.onclick = () => ponPFiltro(b.dataset.f));
   document.querySelectorAll('#modoPe .kpi').forEach(k => k.onclick = () => ponPFiltro(k.dataset.f));
   function ponPFiltro(f){
-    PFILTRO = f;
+    PFILTRO = f; if (f !== 'lista') PDIA = '';
     document.querySelectorAll('#pchips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
     document.querySelectorAll('#modoPe .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === f));
     pintarPe();
@@ -1434,38 +1578,77 @@
   function pintarPe(){
     if (!PD) return;
     const { pts, filas, actual, sem } = pDatos();
-    const metaMes = filas.reduce((t, f) => t + f.meta, 0), hechos = filas.reduce((t, f) => t + Math.min(f.n, f.meta), 0);
+    pintarCal(pts, filas);
+    const metaMes = filas.reduce((t, f) => t + f.meta, 0), hechos = filas.reduce((t, f) => t + f.hechos, 0);
     const pc = metaMes ? Math.round(hechos * 100 / metaMes) : 0;
     $('pkN').textContent = pts.length;
-    $('pkSem').textContent = actual ? filas.filter(f => f.semana >= PD.meta).length + '/' + filas.length : '—';
+    $('pkSem').textContent = actual ? filas.filter(f => f.semana >= f.metaSem).length + '/' + filas.length : '—';
     $('pkCum').textContent = pc + '%';
     $('pkAsis').textContent = pts.reduce((t, p) => t + p.n, 0);
-    $('ppctTxt').textContent = 'Meta: ' + PD.meta + ' por semana por oficina · ' + sem.length + ' semana' + (sem.length > 1 ? 's' : '') + ' en el mes';
+    $('ppctTxt').textContent = 'Meta progresiva: ' + PD.meta + ' por semana por oficina (lunes a sábado)';
     $('ppctNum').textContent = hechos + ' de ' + metaMes + ' · ' + pc + '%'; $('ppctBar').style.width = pc + '%';
     $('ppctBar').style.background = pc >= 90 ? 'var(--verde)' : pc >= 60 ? 'var(--nar)' : 'var(--rojo)';
     let h = '';
     if (PFILTRO === 'lista') {
-      if (!pts.length) { $('plista').innerHTML = '<div class="vacio">No hay puntos de encuentro registrados en ' + esc(nomMes(PD.mes)) + '</div>'; return; }
-      pts.forEach(p => {
+      const LP = PDIA ? pts.filter(p => p.f === PDIA) : pts;
+      if (PDIA) h += '<div class="grp" style="display:flex;justify-content:space-between;align-items:center">📅 ' + esc(fechaBonita(PDIA)) + ' · ' + LP.length + ' punto' + (LP.length === 1 ? '' : 's') + '<button type="button" id="pQuitaDia" style="border:0;background:#fff;border-radius:8px;padding:4px 10px;font-weight:800;color:var(--azul2);font-family:inherit">✕ Ver todo el mes</button></div>';
+      if (!LP.length) { $('plista').innerHTML = h + '<div class="vacio">No hay puntos de encuentro registrados en ' + esc(nomMes(PD.mes)) + '</div>'; if ($('pQuitaDia')) $('pQuitaDia').onclick = () => { PDIA = ''; pintarPe(); }; return; }
+      LP.forEach(p => {
         h += '<div class="it" data-id="' + esc(p.id) + '"><div class="av v" style="font-size:18px">🤝</div><div class="tx"><b>' + esc(p.tema) + '</b><small>' + esc(fechaBonita(p.f)) + (p.hi ? ' · ' + esc(p.hi) + (p.hf ? '–' + esc(p.hf) : '') : '') + ' · ' + esc(p.o) + '</small>' +
-             '<div class="bd"><span class="b gr">' + esc(corto(p.sup)) + '</span><span class="b si">👥 ' + p.n + ' asistentes</span></div></div></div>';
+             '<div class="bd"><span class="b gr">' + esc(corto(p.sup)) + '</span><span class="b si">👥 ' + p.n + ' asistentes</span>' + (p.lugar ? '<span class="b gr">📍 ' + esc(p.lugar) + '</span>' : '') + '</div></div></div>';
       });
       $('plista').innerHTML = h;
+      if ($('pQuitaDia')) $('pQuitaDia').onclick = () => { PDIA = ''; pintarPe(); };
       $('plista').querySelectorAll('.it').forEach(el => el.onclick = () => detallePunto(PD.puntos.find(p => p.id === el.dataset.id)));
       return;
     }
     let grupo = null;
     filas.sort((a, b) => (a.r || '').localeCompare(b.r || '') || (a.n / (a.meta || 1)) - (b.n / (b.meta || 1)) || a.o.localeCompare(b.o)).forEach(f => {
       if (f.r !== grupo) { grupo = f.r; h += '<div class="grp">' + esc(f.r || '') + '</div>'; }
-      const ok = f.n >= f.meta, sOk = f.semana === null || f.semana >= PD.meta;
-      h += '<div class="it" data-o="' + esc(f.o) + '"><div class="av ' + (ok ? 'v' : f.n ? 'n' : 'r') + '">' + f.n + '</div><div class="tx"><b>' + esc(f.o) + '</b><small>' + f.n + ' de ' + f.meta + ' en el mes · ' + f.asis + ' asistentes</small><div class="bd">' +
-           (f.semana !== null ? '<span class="b ' + (sOk ? 'si' : 'no') + '">Esta semana: ' + f.semana + ' de ' + PD.meta + '</span>' : '') +
-           (ok ? '<span class="b si">✓ Meta del mes</span>' : '<span class="b al">Faltan ' + (f.meta - f.n) + '</span>') + '</div></div></div>';
+      const ok = f.hechos >= f.meta, sOk = f.semana === null || f.semana >= f.metaSem;
+      h += '<div class="it" data-o="' + esc(f.o) + '"><div class="av ' + (ok ? 'v' : f.n ? 'n' : 'r') + '">' + f.n + '</div><div class="tx"><b>' + esc(f.o) + '</b><small>' + f.n + ' realizados · meta a hoy ' + f.meta + ' (' + (f.meta ? Math.round(f.hechos * 100 / f.meta) : 100) + '%) · ' + f.asis + ' asistentes</small><div class="bd">' +
+           (f.semana !== null ? '<span class="b ' + (sOk ? 'si' : 'no') + '">Esta semana: ' + f.semana + ' de ' + f.metaSem + ' a hoy (meta ' + PD.meta + ')</span>' : '') +
+           (ok ? '<span class="b si">✓ Al día</span>' : '<span class="b al">Faltan ' + (f.meta - f.hechos) + '</span>') + '</div></div></div>';
     });
     $('plista').innerHTML = h;
     $('plista').querySelectorAll('.it').forEach(el => el.onclick = () => { const P = pts.filter(p => p.o === el.dataset.o);
       if (!P.length) return toast('Sin puntos de encuentro de ' + el.dataset.o + ' en ' + nomMes(PD.mes));
       $('fOf').value = el.dataset.o; LS.set('sup_of', el.dataset.o); ponPFiltro('lista'); });
+  }
+
+
+  /* ---------- Calendario del mes ---------- */
+  let PDIA = '';
+  function pintarCal(pts, filas){
+    const ym = PD.mes, [y, m] = ym.split('-').map(Number), dias = new Date(y, m, 0).getDate();
+    const porDia = {}; pts.forEach(p => (porDia[p.f] = porDia[p.f] || []).push(p));
+    const nOf = filas.length; let lunSem = lunes(ym + '-01');
+    const ini = (new Date(y, m - 1, 1).getDay() + 6) % 7;            // 0 = lunes
+    let h = '<div class="cal"><div class="ch">L</div><div class="ch">M</div><div class="ch">M</div><div class="ch">J</div><div class="ch">V</div><div class="ch">S</div><div class="ch">D</div><div class="ch sem">Sem.</div>';
+    let col = 0, semCnt = 0;
+    const cerrarSemana = () => {
+      const meta = esperado(lunSem) * nOf, pc = meta ? Math.round(Math.min(semCnt, meta) * 100 / meta) : null;
+      h += '<div class="cd sem ' + (pc === null ? '' : pc >= 100 ? 'ok' : pc > 0 ? 'med' : 'mal') + '" title="Puntos en la semana / meta a la fecha">' +
+           (pc === null ? '<small>—</small>' : semCnt + '<small>/' + meta + '</small><em>' + pc + '%</em>') + '</div>';
+      semCnt = 0; const d = new Date(lunSem + 'T12:00:00'); d.setDate(d.getDate() + 7); lunSem = d.toISOString().slice(0, 10);
+    };
+    for (let i = 0; i < ini; i++) { h += '<div class="cd vac"></div>'; col++; }
+    for (let d = 1; d <= dias; d++) {
+      const f = ym + '-' + String(d).padStart(2, '0'), P = porDia[f] || [], dom = col === 6;
+      const cls = f > PD.hoy ? 'fut' : P.length ? 'si' : dom ? 'dom' : 'no';
+      semCnt += P.length;
+      h += '<div class="cd ' + cls + (f === PD.hoy ? ' hoy' : '') + (f === PDIA ? ' sel' : '') + '" data-f="' + f + '"><b>' + d + '</b>' + (P.length ? '<span>' + P.length + '</span>' : '') + '</div>';
+      col++;
+      if (col === 7) { cerrarSemana(); col = 0; }
+    }
+    if (col) { for (; col < 7; col++) h += '<div class="cd vac"></div>'; cerrarSemana(); }
+    h += '</div><div class="leyenda"><span><i style="background:#CDEFD8"></i>Con punto</span><span><i style="background:#F8DCDC"></i>Sin punto</span><span><i style="background:#E6E8EE"></i>Domingo</span><span><i style="background:#fff;border:1px solid #D5DBE7"></i>Por venir</span></div>';
+    $('pCal').innerHTML = h;
+    $('pCal').querySelectorAll('.cd[data-f]').forEach(el => el.onclick = () => {
+      const f = el.dataset.f;
+      if (!(porDia[f] || []).length) return toast('Sin puntos de encuentro el ' + fechaBonita(f));
+      PDIA = PDIA === f ? '' : f; ponPFiltro('lista');
+    });
   }
 
   /* ---------- Formulario ---------- */
@@ -1550,7 +1733,7 @@
     let h = '<h3>🤝 ' + esc(p.tema) + '</h3><div class="sub">' + esc(p.id) + '</div>';
     h += '<div class="sec">' + fila('Fecha', fechaBonita(p.f) + (p.hi ? ' · ' + p.hi + (p.hf ? ' a ' + p.hf : '') : '')) + fila('Supervisor', p.sup + (p.c ? ' (' + p.c + ')' : '')) + fila('Oficina', p.o + ' · ' + p.r) +
          fila('Lugar', p.lugar) + fila('Asistentes', String(p.n)) + fila('Observaciones', p.obs) +
-         (p.g ? '<p><a href="https://www.google.com/maps?q=' + p.g[0] + ',' + p.g[1] + '" target="_blank" rel="noopener">📍 Ver ubicación</a></p>' : '') + '</div>';
+         (p.g ? '<p><span style="color:var(--t2)">Ubicación GPS:</span> <a href="https://www.google.com/maps?q=' + p.g[0] + ',' + p.g[1] + '" target="_blank" rel="noopener">📍 ' + esc(p.u || 'Ver en el mapa') + '</a></p>' : '<p style="color:var(--t2)">Sin ubicación GPS</p>') + '</div>';
     h += '<div class="sec"><h4>🤳 Selfie del grupo</h4><div id="fg_' + esc(p.id) + '" class="vacio">Cargando foto…</div></div>';
     h += '<div class="sec"><h4>📝 Listado de asistencia</h4><div id="fl_' + esc(p.id) + '" class="vacio">Cargando foto…</div></div>';
     h += '<button class="btn" type="button" id="pePdfWa" style="width:100%;background:#1FA855;padding:14px">💬 Compartir PDF por WhatsApp</button>' +
@@ -1591,10 +1774,12 @@
       caja(M, 50, cw, 17, 'Fecha de realización', fechaBonita(p.f)); caja(M + cw + 4, 50, cw, 17, 'Supervisor', p.sup); caja(M + 2 * (cw + 4), 50, cw, 17, 'Oficina', p.o);
       caja(M, 70, cw, 17, 'Horario', p.hi ? p.hi + (p.hf ? ' a ' + p.hf : '') : '—'); caja(M + cw + 4, 70, cw, 17, 'Lugar', p.lugar); caja(M + 2 * (cw + 4), 70, cw, 17, 'No. de asistentes', String(p.n));
       caja(M, 90, W - 2 * M, 18, 'Tema tratado con el personal', p.tema);
-      caja(M, 111, W - 2 * M, 24, 'Observaciones / acuerdos', p.obs || '—');
-      doc.setDrawColor(...AZUL); doc.rect(M, 138, W - 2 * M, H - 14 - 141); doc.setFillColor(...AZUL); doc.rect(M, 138, W - 2 * M, 7, 'F');
-      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Evidencia fotográfica del punto de reunión', M + 2.5, 142.9);
-      foto(fg, mg, M + 2, 147, W - 2 * M - 4, H - 14 - 141 - 11);
+      caja(M, 111, W - 2 * M, 16, 'Ubicación GPS', p.g ? (p.u || '') + '  (' + p.g[0].toFixed(5) + ', ' + p.g[1].toFixed(5) + ')' : 'Sin ubicación GPS');
+      if (p.g) doc.link(M, 111, W - 2 * M, 16, { url: 'https://www.google.com/maps?q=' + p.g[0] + ',' + p.g[1] });
+      caja(M, 130, W - 2 * M, 21, 'Observaciones / acuerdos', p.obs || '—');
+      doc.setDrawColor(...AZUL); doc.rect(M, 154, W - 2 * M, H - 14 - 157); doc.setFillColor(...AZUL); doc.rect(M, 154, W - 2 * M, 7, 'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Evidencia fotográfica del punto de reunión', M + 2.5, 158.9);
+      foto(fg, mg, M + 2, 163, W - 2 * M - 4, H - 14 - 157 - 11);
       pie(1);
       // Página 2
       doc.addPage(); encabezado();
@@ -1623,16 +1808,16 @@
   $('pcopiar').onclick = () => {
     if (!PD) return;
     const { filas, actual } = pDatos();
-    const L = filas.filter(f => actual ? f.semana < PD.meta : f.n < f.meta);
+    const L = filas.filter(f => actual ? f.semana < f.metaSem : f.hechos < f.meta);
     if (!L.length) return toast('🎉 Todas las oficinas están al día');
-    let t = '*Puntos de encuentro pendientes · ' + zonaTxt() + '*\n_' + (actual ? 'Semana actual (meta ' + PD.meta + ')' : nomMes(PD.mes)) + '_\n';
-    L.forEach(f => t += '• ' + f.o + ': ' + (actual ? f.semana + ' de ' + PD.meta : f.n + ' de ' + f.meta) + '\n');
+    let t = '*Puntos de encuentro pendientes · ' + zonaTxt() + '*\n_' + (actual ? 'Semana actual (meta a hoy)' : nomMes(PD.mes)) + '_\n';
+    L.forEach(f => t += '• ' + f.o + ': ' + (actual ? f.semana + ' de ' + f.metaSem : f.hechos + ' de ' + f.meta) + '\n');
     t += '\nRecuerden registrar cada punto de encuentro en la app de Supervisores.';
     const ok = () => toast('✓ Lista copiada. Pégala en WhatsApp.');
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copia la lista:', t)); else prompt('Copia la lista:', t);
   };
   function textoPdfPe(){
-    const { pts, filas } = pDatos(), meta = filas.reduce((t, f) => t + f.meta, 0), h = filas.reduce((t, f) => t + Math.min(f.n, f.meta), 0);
+    const { pts, filas } = pDatos(), meta = filas.reduce((t, f) => t + f.meta, 0), h = filas.reduce((t, f) => t + f.hechos, 0);
     return ['*Puntos de Encuentro · ' + zonaTxt() + '*\nMes: *' + nomMes(PD.mes) + '*',
       '🤝 Realizados: *' + pts.length + '*\n🎯 Cumplimiento: *' + h + ' de ' + meta + '* (' + (meta ? Math.round(h * 100 / meta) : 0) + '%)\n👥 Asistentes: *' + pts.reduce((t, p) => t + p.n, 0) + '*',
       'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
@@ -1641,14 +1826,14 @@
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = doc.internal.pageSize.getWidth(), M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
     const { pts, filas, actual, sem } = pDatos();
-    const meta = filas.reduce((t, f) => t + f.meta, 0), hechos = filas.reduce((t, f) => t + Math.min(f.n, f.meta), 0), pc = meta ? Math.round(hechos * 100 / meta) : 0;
+    const meta = filas.reduce((t, f) => t + f.meta, 0), hechos = filas.reduce((t, f) => t + f.hechos, 0), pc = meta ? Math.round(hechos * 100 / meta) : 0;
     const ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2), col = v => v >= 90 ? VERDE : v >= 60 ? NAR : ROJO;
     doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
     try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
     doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text('Puntos de Encuentro', M + 23, 12);
-    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(zonaTxt() + '   ·   Mes: ' + nomMes(PD.mes) + '   ·   Meta: ' + PD.meta + ' por semana por oficina   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(zonaTxt() + '   ·   Mes: ' + nomMes(PD.mes) + '   ·   Meta progresiva: ' + PD.meta + ' por semana por oficina   ·   ' + 'Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
     doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
-    const kp = [['Realizados', String(pts.length), AZUL], ['Meta del mes', String(meta), GRIS], ['Cumplimiento', pc + '%', col(pc)], ['Oficinas al día (semana)', actual ? filas.filter(f => f.semana >= PD.meta).length + '/' + filas.length : '—', VERDE], ['Asistentes', String(pts.reduce((t, p) => t + p.n, 0)), AZUL]];
+    const kp = [['Realizados', String(pts.length), AZUL], ['Meta a la fecha', String(meta), GRIS], ['Cumplimiento', pc + '%', col(pc)], ['Oficinas al día (semana)', actual ? filas.filter(f => f.semana >= f.metaSem).length + '/' + filas.length : '—', VERDE], ['Asistentes', String(pts.reduce((t, p) => t + p.n, 0)), AZUL]];
     const bw = (W - 2*M - 4*3) / 5; let y = 34;
     kp.forEach((k, i) => { const x = M + i * (bw + 3);
       doc.setDrawColor(213,219,231); doc.setFillColor(247,249,252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
@@ -1660,8 +1845,8 @@
     const titulo = s => { if (y > 265) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
     const tabla = (head, body, extra) => { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [head], body }, extra || {})); y = doc.lastAutoTable.finalY + 9; };
     titulo('Cumplimiento por oficina (' + sem.length + ' semana' + (sem.length > 1 ? 's' : '') + ' en el mes)');
-    tabla(['Región','Oficina'].concat(actual ? ['Esta semana'] : []).concat(['Realizados','Meta','Cumplimiento','Asistentes']),
-      filas.sort((a, b) => (a.r || '').localeCompare(b.r || '') || a.o.localeCompare(b.o)).map(f => [f.r, f.o].concat(actual ? [f.semana + ' de ' + PD.meta] : []).concat([f.n, f.meta, (f.meta ? Math.round(Math.min(f.n, f.meta) * 100 / f.meta) : 0) + '%', f.asis])),
+    tabla(['Región','Oficina'].concat(actual ? ['Esta semana'] : []).concat(['Realizados','Meta a la fecha','Cumplimiento','Asistentes']),
+      filas.sort((a, b) => (a.r || '').localeCompare(b.r || '') || a.o.localeCompare(b.o)).map(f => [f.r, f.o].concat(actual ? [f.semana + ' de ' + f.metaSem] : []).concat([f.n, f.meta, (f.meta ? Math.round(f.hechos * 100 / f.meta) : 100) + '%', f.asis])),
       { columnStyles: { 2:{halign:'center'}, 3:{halign:'center'}, 4:{halign:'center'}, 5:{halign:'center'}, 6:{halign:'center'} },
         didParseCell: d => { const ic = actual ? 5 : 4; if (d.section === 'body' && d.column.index === ic) { d.cell.styles.textColor = col(parseInt(d.cell.raw) || 0); d.cell.styles.fontStyle = 'bold'; } } });
     titulo('Puntos de encuentro realizados (' + pts.length + ')');
