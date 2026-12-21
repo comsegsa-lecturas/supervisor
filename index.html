@@ -368,6 +368,21 @@
     $('pdfWa').onclick = () => hacerPdf(true);
     $('pdfDesc').onclick = () => hacerPdf(false);
   };
+  /* Mensaje que acompaña al PDF en WhatsApp (también queda copiado por si WhatsApp no lo pega solo) */
+  function textoPdf(){
+    const vis = visibles(), enLista = vis.filter(l => !l.fuera), E = new Map(vis.map(l => [l, estado(l)]));
+    const nOk = enLista.filter(l => E.get(l).completo).length, pct = enLista.length ? Math.round(nOk * 100 / enLista.length) : 0;
+    const p = [];
+    p.push('*Control diario · ' + zonaTxt() + '*\nFecha: *' + fechaBonita(DATOS.fecha) + '*');
+    p.push('✅ Completos: *' + nOk + '/' + enLista.length + '* (' + pct + '%)' +
+           '\n🏍️ Falta Check List: *' + enLista.filter(l => !E.get(l).ck).length + '*' +
+           '\n🦺 Falta Análisis de Seguridad: *' + enLista.filter(l => !E.get(l).as).length + '*' +
+           '\n⚠️ Con alerta: *' + vis.filter(l => E.get(l).al.length).length + '*');
+    p.push('Adjunto el detalle en PDF.');
+    p.push('A tus comentarios,');
+    p.push('*Supervisión COMSEGSA*');
+    return p.join('\n\n');
+  }
   function zonaTxt(){ return $('fOf').value || ($('fReg').value ? 'Región ' + $('fReg').value : 'Todas las oficinas'); }
 
   async function hacerPdf(compartir){
@@ -377,12 +392,17 @@
       const { blob, nombre } = armarPdf($('pdfTodos').checked);
       const archivo = new File([blob], nombre, { type: 'application/pdf' });
       if (compartir && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        try { await navigator.share({ files: [archivo], title: nombre.replace('.pdf',''), text: 'Resumen ' + zonaTxt() + ' · ' + fechaBonita(DATOS.fecha) }); }
+        const texto = textoPdf();
+        try { navigator.clipboard && navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
+        try { await navigator.share({ files: [archivo], title: nombre.replace('.pdf',''), text: texto }); }
         catch (e) { if (e.name !== 'AbortError') throw e; }
       } else {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-        if (compartir) toast('Tu teléfono no permite compartir directo: el PDF se descargó. Envíalo desde WhatsApp › Adjuntar › Documento.', 6000);
+        if (compartir) {
+          try { navigator.clipboard && navigator.clipboard.writeText(textoPdf()).catch(() => {}); } catch (e) {}
+          toast('Tu teléfono no permite compartir directo: el PDF se descargó y el mensaje quedó copiado. Envíalo desde WhatsApp › Adjuntar › Documento y pega el mensaje.', 7000);
+        }
         else toast('✓ PDF descargado');
       }
     } catch (e) { toast('⚠ ' + (e.message || 'No se pudo generar el PDF'), 5000); }
