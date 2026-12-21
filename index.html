@@ -279,26 +279,29 @@
   const APPS = { 'Check List de moto y EPP':'https://comsegsa-lecturas.github.io/checklist/', 'ASST':'https://comsegsa-lecturas.github.io/asst/' };
   function mensajeWA(l, e, falta){
     const nom = l.n.split(' ')[0], f = fechaBonita(DATOS.fecha);
-    const pend = [!e.ck && 'Check List de moto y EPP', !e.as && 'ASST'].filter(Boolean);
-    let t = 'Hola ' + nom + ', buen día.';
+    const pend = [!e.ck && 'Check List de moto y EPP', !e.as && 'Análisis de Seguridad'].filter(Boolean);
+    const ENLACE = { 'Check List de moto y EPP': ['Check List de moto y EPP', APPS['Check List de moto y EPP']], 'Análisis de Seguridad': ['Análisis de Seguridad', APPS['ASST']] };
+    const p = [];                                   // párrafos (se separan con una línea en blanco)
+    p.push('*Hola ' + nom + ', buen día.*');
     if (pend.length) {
-      t += DATOS.hoy ? '\nHoy ' + f + ' todavía no aparece registrado tu:' : '\nEl ' + f + ' no aparece registrado tu:';
-      pend.forEach(p => t += '\n• ' + p);
-      if (DATOS.hoy) {
-        t += '\n\nPor favor llénalo' + (pend.length > 1 ? 's' : '') + ' antes de salir a ruta:';
-        pend.forEach(p => t += '\n' + p + ': ' + APPS[p]);
-      } else t += '\n\n¿Me puedes indicar qué pasó?';
+      p.push((DATOS.hoy ? 'Hoy *' + f + '* todavía no aparece registrado tu:' : 'El *' + f + '* no aparece registrado tu:') +
+             pend.map(x => '\n• ' + x).join(''));
+      if (DATOS.hoy) p.push('Por favor ' + (pend.length > 1 ? 'llénalos' : 'llénalo') + ' antes de salir a ruta:' +
+             pend.map(x => '\n*' + ENLACE[x][0] + ':* ' + ENLACE[x][1]).join(''));
+      else p.push('¿Me puedes indicar qué pasó?');
     }
-    const fuentes = [['Check List de moto y EPP', l.ck], ['ASST', l.as]]
+    const fuentes = [['Check List de moto y EPP', l.ck], ['Análisis de Seguridad', l.as]]
       .map(([nomF, regs]) => [nomF, (regs||[]).filter(x => x.a.length)]).filter(x => x[1].length);
     fuentes.forEach(([nomF, regs], i) => {
-      const ini = i === 0 ? (pend.length ? '\n\nAdemás, en tu ' : '\nEn tu ') : '\n\nEn tu ';
-      t += ini + nomF + ' de las ' + regs.map(x => x.h).join(' y ') + ' reportaste:';
-      [...new Set([].concat(...regs.map(x => x.a)))].forEach(a => t += '\n⚠ ' + a);
+      const ini = (i === 0 && pend.length) ? 'Además, en tu ' : 'En tu ';
+      p.push(ini + '*' + nomF + '* de las *' + regs.map(x => x.h).join(' y ') + '* reportaste:' +
+             [...new Set([].concat(...regs.map(x => x.a)))].map(a => '\n⚠ ' + a).join(''));
     });
-    if (fuentes.length) t += '\n¿Cómo estás? ¿Ya se resolvió?';
-    if (!pend.length && !e.al.length) t += '\nGracias por enviar tu Check List y ASST' + (DATOS.hoy ? ' de hoy.' : ' del ' + f + '.') + ' Trabaja seguro.';
-    return t + '\n\nSupervisión COMSEGSA';
+    if (fuentes.length) p.push('¿Cómo estás? ¿Ya se resolvió?');
+    if (!pend.length && !fuentes.length) p.push('Gracias por enviar tu *Check List* y *Análisis de Seguridad* ' + (DATOS.hoy ? 'de hoy *' + f + '*.' : 'del *' + f + '*.') + ' Trabaja seguro.');
+    p.push('A tus comentarios,');
+    p.push('*Supervisión COMSEGSA*');
+    return p.join('\n\n');
   }
 
   /* ---------- Detalle ---------- */
@@ -339,7 +342,7 @@
     let t = '*Pendientes '+zona+' · '+fechaBonita(DATOS.fecha)+'*\n';
     pend.sort((a,b) => (a.o||'').localeCompare(b.o||'') || a.n.localeCompare(b.n)).forEach(l => {
       const e = estado(l);
-      t += '• '+corto(l.n)+' ('+l.c+'): falta '+[!e.ck && 'Check List', !e.as && 'ASST'].filter(Boolean).join(' y ')+'\n';
+      t += '• '+corto(l.n)+' ('+l.c+'): falta '+[!e.ck && 'Check List', !e.as && 'Análisis de Seguridad'].filter(Boolean).join(' y ')+'\n';
     });
     const ok = () => toast('✓ Lista copiada ('+pend.length+'). Pégala en WhatsApp.');
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copia la lista:', t));

@@ -1,5 +1,5 @@
 // Service worker: permite abrir la app sin señal y la actualiza sola cuando hay internet.
-const CACHE = 'comsegsa-supervisor-v3';
+const CACHE = 'comsegsa-supervisor-v5';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
