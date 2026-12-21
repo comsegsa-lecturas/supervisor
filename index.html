@@ -2168,7 +2168,7 @@
       const b = $('coGuardar'); b.disabled = true; b.textContent = 'GUARDANDO…';
       api('guardarCorreccion', [PIN, d]).then(r => {
         LS.set('mo_aud', { c: d.codSup, n: d.supervisor });
-        toast('✅ ' + (r.n || sel.length) + ' corrección' + ((r.n || sel.length) > 1 ? 'es' : '') + ' registrada' + ((r.n || sel.length) > 1 ? 's' : ''), 4000);
+        const nn = r.n || sel.length; toast('✅ ' + nn + (nn > 1 ? ' correcciones registradas' : ' corrección registrada'), 4000);
         cargarMo(false).then(() => { const x = MD && MD.revisiones.find(z => z.id === v.id); if (x) detalleMoto(x); });
       }).catch(e => { toast('⚠ ' + e.message, 6000); b.disabled = false; b.textContent = '💾 GUARDAR CORRECCIÓN'; });
     };
@@ -2186,12 +2186,16 @@
   async function fotosMoto(v){
     const fotos = await Promise.all([v.fd, v.ft, v.fn].map(id => traerFoto(id).catch(() => null)));
     const med = await Promise.all(fotos.map(u => u ? medidas(u) : [4, 3]));
-    return { fotos, med };
+    // Fotos de respaldo de los hallazgos corregidos
+    const HC = (v.hal || []).filter(h => h.c);
+    const cf = await Promise.all(HC.map(h => traerFoto(h.c.fid).catch(() => null)));
+    const cm = await Promise.all(cf.map(u => u ? medidas(u) : [4, 3]));
+    return { fotos, med, corr: HC.map((h, i) => ({ h, u: cf[i], m: cm[i] })) };
   }
   /* Dibuja la ficha (2 páginas) de una revisión. Colores del logo: azul marino #001F6E y rojo #E60000 */
   function dibujarFicha(doc, v, F, nueva){
     const W = 210, H = 297, M = 14, AZUL = [0, 31, 110], ROJO = [230, 0, 0], CLARO = [233, 238, 248], TX = [26, 34, 56], GRIS = [106, 116, 144], FONDO = [247, 249, 253];
-    const N = MO_NIV[v.niv], { fotos, med } = F;
+    const N = MO_NIV[v.niv], { fotos, med } = F, CO = F.corr || [], TOT = 2 + Math.ceil(CO.length / 2);
     const marco = () => { doc.setFillColor(...FONDO); doc.rect(0, 0, W, H, 'F'); doc.setDrawColor(...AZUL); doc.setLineWidth(1.1); doc.setLineDashPattern([4, 2.5], 0); doc.roundedRect(7, 7, W - 14, H - 14, 4, 4); doc.setLineDashPattern([], 0); };
     const logo = (x, y, s) => { try { doc.setFillColor(255, 255, 255); doc.roundedRect(x - 1.5, y - 1.5, s + 3, s + 3, 3, 3, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', x, y, s, s); } catch (e) {} };
     const etiqueta = (x, y, w, t) => { doc.setFillColor(...AZUL); doc.roundedRect(x, y, w, 8, 2, 2, 'F'); doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.3); doc.text(t, x + w / 2, y + 5.5, { align: 'center' }); };
@@ -2202,7 +2206,7 @@
       doc.setFillColor(...AZUL); doc.roundedRect(M, y0 + 2.5, W - 2 * M, 11, 2, 2, 'F');
       doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5);
       doc.text('REGIÓN ' + (v.r || '—').toUpperCase() + '   ·   OFICINA ' + (v.o || '—').toUpperCase(), M + 4, y0 + 9.6);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(v.id + '  ·  Pág. ' + i + ' de 2', W - M - 4, y0 + 9.6, { align: 'right' }); };
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(v.id + '  ·  Pág. ' + i + ' de ' + TOT, W - M - 4, y0 + 9.6, { align: 'right' }); };
     // ---------- Página 1: ficha ----------
     if (nueva) doc.addPage();
     marco(); logo(M + 3, 13, 25);
@@ -2265,6 +2269,38 @@
     caja(fotos[1], med[1], M + pw + 6, 36, pw, 116, 'LLANTA TRASERA · ' + v.t + '/32', hexRgb(MO_NIV[nivL(v.t)].c));
     caja(fotos[2], med[2], M, 157, W - 2 * M, 106, 'NEBLINERAS · ' + v.neb);
     pie(2);
+    // ---------- Página 3 en adelante: evidencia de los hallazgos corregidos (2 por página) ----------
+    const VERDE = [30, 158, 85], NARJ = [217, 122, 0];
+    for (let p = 0; p < CO.length; p += 2) {
+      doc.addPage(); marco(); logo(M + 3, 12, 19);
+      doc.setTextColor(...AZUL); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text('Evidencia de hallazgos corregidos', M + 28, 20);
+      doc.setFillColor(...ROJO); doc.rect(M + 28, 22.5, 40, 1, 'F');
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text((v.cl ? v.cl + '-' : '') + v.le + '  ·  Revisión del ' + fechaBonita(v.f) + '  ·  ' + (p + 1) + (CO[p + 1] ? '-' + (p + 2) : '') + ' de ' + CO.length + ' correcciones', M + 28, 29);
+      [CO[p], CO[p + 1]].forEach((x, j) => {
+        if (!x) return;
+        const h = x.h, c = h.c, yy = 36 + j * 116, hh = 110, w = W - 2 * M, col = c.at ? VERDE : NARJ;
+        doc.setFillColor(255, 255, 255); doc.setDrawColor(...col); doc.setLineWidth(0.6); doc.roundedRect(M, yy, w, hh, 2.5, 2.5, 'FD');
+        doc.setFillColor(...col); doc.roundedRect(M, yy, w, 9, 2.5, 2.5, 'F'); doc.rect(M, yy + 5, w, 4, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
+        doc.text('CORREGIDO: ' + h.lab.toUpperCase(), M + 4, yy + 6.2);
+        doc.text(c.at ? 'A TIEMPO' : 'FUERA DE PLAZO', W - M - 4, yy + 6.2, { align: 'right' });
+        // Datos del hallazgo y de la corrección (columna izquierda) + foto (derecha)
+        const xt = M + 4, wt = 70; let ty = yy + 16;
+        const dato = (k, val, color) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.text(k, xt, ty); ty += 4.2;
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...(color || TX)); const l = doc.splitTextToSize(String(val || '—'), wt); doc.text(l.slice(0, 3), xt, ty); ty += l.slice(0, 3).length * 4.3 + 2.6; };
+        dato('Hallazgo encontrado', h.val + ' (' + MO_NIV[h.n].t + ')', [176, 0, 0]);
+        dato('Fecha de la revisión', fechaBonita(v.f));
+        dato('Fecha límite', h.p ? fechaBonita(h.lim) + ' (plazo ' + h.p + ' días)' : fechaBonita(h.lim) + ' (el mismo día)');
+        dato('Fecha de corrección', fechaBonita(c.f) + (c.at ? '  ·  a tiempo' : '  ·  fuera de plazo'), col);
+        dato('Validó', c.sup);
+        if (c.obs) dato('Observación', c.obs);
+        const px = M + wt + 10, pwid = w - wt - 14, py = yy + 12, ph = hh - 15;
+        doc.setFillColor(...FONDO); doc.roundedRect(px, py, pwid, ph, 2, 2, 'F');
+        if (x.u) { const k = Math.min((pwid - 4) / x.m[0], (ph - 4) / x.m[1]), fw = x.m[0] * k, fh = x.m[1] * k; doc.addImage(x.u, 'JPEG', px + (pwid - fw) / 2, py + (ph - fh) / 2, fw, fh); }
+        else { doc.setTextColor(...GRIS); doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.text('Foto no disponible', px + pwid / 2, py + ph / 2, { align: 'center' }); }
+      });
+      pie(3 + p / 2);
+    }
   }
   async function fichaPdf(v){
     await libsPdf();
