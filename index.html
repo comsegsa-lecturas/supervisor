@@ -130,9 +130,10 @@
       <button type="button" data-f="completos">Completos</button>
       <button type="button" data-f="todos">Todos</button>
     </div>
-    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
+    <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px">
       <input id="buscar" placeholder="🔎 Buscar por nombre o código" autocomplete="off">
-      <button class="btn sec" id="copiar" type="button" title="Copiar la lista de pendientes para WhatsApp">📋 Copiar</button>
+      <button class="btn sec" id="copiar" type="button" title="Copiar la lista de pendientes para WhatsApp">📋</button>
+      <button class="btn sec" id="btnPdf" type="button" title="PDF de resumen">📄 PDF</button>
     </div>
     <div class="lst" id="lista"><div class="vacio">Cargando…</div></div>
   </div>
@@ -348,6 +349,134 @@
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copia la lista:', t));
     else prompt('Copia la lista:', t);
   };
+
+  /* ---------- PDF de resumen ---------- */
+  const LIBS_PDF = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+                    'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
+  function cargarScript(u){ return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el generador de PDF. Revisa tu señal.')); document.head.appendChild(s); }); }
+  async function libsPdf(){ if (!(window.jspdf && window.jspdf.jsPDF)) { await cargarScript(LIBS_PDF[0]); } if (!window.jspdf.jsPDF.API.autoTable) await cargarScript(LIBS_PDF[1]); }
+
+  $('btnPdf').onclick = () => {
+    if (!DATOS) return;
+    $('detHoja').innerHTML = '<h3>📄 PDF de resumen</h3><div class="sub">'+esc(zonaTxt())+' · '+esc(fechaBonita(DATOS.fecha))+'</div>' +
+      '<label style="display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0 14px"><input type="checkbox" id="pdfTodos" style="width:22px;height:22px"> Incluir la lista completa de lectores</label>' +
+      '<button class="btn" type="button" id="pdfWa" style="width:100%;background:#1FA855;padding:15px;font-size:16px">💬 Compartir por WhatsApp</button>' +
+      '<button class="btn sec" type="button" id="pdfDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>' +
+      '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('det').style.display = 'flex';
+    $('detCerrar').onclick = () => $('det').style.display = 'none';
+    $('pdfWa').onclick = () => hacerPdf(true);
+    $('pdfDesc').onclick = () => hacerPdf(false);
+  };
+  function zonaTxt(){ return $('fOf').value || ($('fReg').value ? 'Región ' + $('fReg').value : 'Todas las oficinas'); }
+
+  async function hacerPdf(compartir){
+    const b1 = $('pdfWa'), b2 = $('pdfDesc'); b1.disabled = b2.disabled = true; const t0 = b1.textContent; b1.textContent = '⏳ Generando PDF…';
+    try {
+      await libsPdf();
+      const { blob, nombre } = armarPdf($('pdfTodos').checked);
+      const archivo = new File([blob], nombre, { type: 'application/pdf' });
+      if (compartir && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        try { await navigator.share({ files: [archivo], title: nombre.replace('.pdf',''), text: 'Resumen ' + zonaTxt() + ' · ' + fechaBonita(DATOS.fecha) }); }
+        catch (e) { if (e.name !== 'AbortError') throw e; }
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        if (compartir) toast('Tu teléfono no permite compartir directo: el PDF se descargó. Envíalo desde WhatsApp › Adjuntar › Documento.', 6000);
+        else toast('✓ PDF descargado');
+      }
+    } catch (e) { toast('⚠ ' + (e.message || 'No se pudo generar el PDF'), 5000); }
+    finally { b1.disabled = b2.disabled = false; b1.textContent = t0; }
+  }
+
+  function armarPdf(incluirTodos){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth(), M = 12;
+    const AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
+    const vis = visibles(), enLista = vis.filter(l => !l.fuera), E = new Map(vis.map(l => [l, estado(l)]));
+    const nOk = enLista.filter(l => E.get(l).completo).length;
+    const nCk = enLista.filter(l => !E.get(l).ck).length, nAs = enLista.filter(l => !E.get(l).as).length;
+    const conAl = vis.filter(l => E.get(l).al.length);
+    const pct = enLista.length ? Math.round(nOk * 100 / enLista.length) : 0;
+    const ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2);
+    const ordenar = (a, b) => (a.o||'').localeCompare(b.o||'') || a.n.localeCompare(b.n);
+
+    // Encabezado
+    doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
+    try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14);
+    doc.text('Control diario · Check List y Análisis de Seguridad', M + 23, 12);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text(zonaTxt() + '   ·   Fecha: ' + fechaBonita(DATOS.fecha) + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19);
+    doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
+
+    // Indicadores
+    const kp = [['Completos', nOk + '/' + enLista.length, VERDE], ['Falta Check List', String(nCk), ROJO], ['Falta Análisis de Seg.', String(nAs), ROJO], ['Con alerta', String(conAl.length), NAR], ['Cumplimiento', pct + '%', pct >= 90 ? VERDE : pct >= 60 ? NAR : ROJO]];
+    const bw = (W - 2*M - 4*3) / 5; let y = 34;
+    kp.forEach((k, i) => {
+      const x = M + i * (bw + 3);
+      doc.setDrawColor(213,219,231); doc.setFillColor(247,249,252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+      doc.setTextColor(...k[2]); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(k[1], x + bw/2, y + 9, { align: 'center' });
+      doc.setTextColor(...GRIS); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.text(k[0], x + bw/2, y + 14.5, { align: 'center' });
+    });
+    y += 24;
+
+    const estilo = { theme: 'grid', margin: { left: M, right: M }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [221,226,236], lineWidth: 0.2, textColor: [26,34,56] },
+                     headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247,249,252] } };
+    const titulo = (t) => { if (y > 265) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.text(t, M, y); y += 3; };
+    const tabla = (head, body, extra) => { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [head], body }, extra || {})); y = doc.lastAutoTable.finalY + 9; };
+
+    // Por oficina (si hay más de una)
+    const ofs = [...new Set(enLista.map(l => l.o))].sort();
+    if (ofs.length > 1) {
+      titulo('Cumplimiento por oficina');
+      const body = ofs.map(o => {
+        const L = enLista.filter(l => l.o === o), ok = L.filter(l => E.get(l).completo).length;
+        return [o, L.length, ok, L.filter(l => !E.get(l).ck).length, L.filter(l => !E.get(l).as).length, L.filter(l => E.get(l).al.length).length, (L.length ? Math.round(ok*100/L.length) : 0) + '%'];
+      });
+      tabla(['Oficina','Lectores','Completos','Falta Check List','Falta Análisis de Seg.','Con alerta','Cumplimiento'], body, {
+        columnStyles: { 1:{halign:'center'}, 2:{halign:'center'}, 3:{halign:'center'}, 4:{halign:'center'}, 5:{halign:'center'}, 6:{halign:'center', fontStyle:'bold'} },
+        didParseCell: d => { if (d.section === 'body' && d.column.index === 6) { const v = parseInt(d.cell.raw); d.cell.styles.textColor = v >= 90 ? VERDE : v >= 60 ? NAR : ROJO; } } });
+    }
+
+    // Pendientes
+    const pend = enLista.filter(l => !E.get(l).completo).sort(ordenar);
+    titulo('Pendientes (' + pend.length + ')');
+    if (pend.length) tabla(['Oficina','Código','Nombre','Le falta'], pend.map(l => { const e = E.get(l); return [l.o, l.c, l.n, [!e.ck && 'Check List', !e.as && 'Análisis de Seguridad'].filter(Boolean).join(' y ')]; }),
+      { columnStyles: { 1:{halign:'center', cellWidth: 16}, 3:{textColor: ROJO, fontStyle:'bold'} } });
+    else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.text('Todos tienen su Check List y Análisis de Seguridad.', M, y + 3); y += 11; }
+
+    // Alertas
+    const filasAl = [];
+    conAl.sort(ordenar).forEach(l => {
+      (l.ck||[]).filter(x => x.a.length).forEach(x => filasAl.push([l.o, l.n, 'Check List', x.h, x.a.join(', ')]));
+      (l.as||[]).filter(x => x.a.length).forEach(x => filasAl.push([l.o, l.n, 'Análisis de Seguridad', x.h, x.a.join(', ')]));
+    });
+    titulo('Alertas reportadas (' + conAl.length + (conAl.length === 1 ? ' persona)' : ' personas)'));
+    if (filasAl.length) tabla(['Oficina','Nombre','Reporte','Hora','Qué reportó'], filasAl, { columnStyles: { 3:{halign:'center', cellWidth: 13}, 4:{textColor: [138,75,0]} } });
+    else { doc.setTextColor(...GRIS); doc.setFontSize(10); doc.text('Nadie reportó alertas.', M, y + 3); y += 11; }
+
+    // Lista completa (opcional)
+    if (incluirTodos) {
+      titulo('Lista completa');
+      const todos = vis.slice().sort((a, b) => (a.fuera?1:0) - (b.fuera?1:0) || ordenar(a, b));
+      tabla(['Oficina','Código','Nombre','Check List','Análisis de Seg.'], todos.map(l => [l.fuera ? (l.o || '') + ' (no está en LECTORES)' : l.o, l.c, l.n,
+          (l.ck||[]).length ? l.ck.map(x => x.h).join(', ') : 'Falta', (l.as||[]).length ? l.as.map(x => x.h).join(', ') : 'Falta']),
+        { columnStyles: { 1:{halign:'center', cellWidth: 16}, 3:{halign:'center'}, 4:{halign:'center'} },
+          didParseCell: d => { if (d.section === 'body' && d.column.index >= 3) { d.cell.styles.textColor = d.cell.raw === 'Falta' ? ROJO : VERDE; d.cell.styles.fontStyle = 'bold'; } } });
+    }
+
+    // Pie de página
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica','normal');
+      doc.text('COMSEGSA Lecturas · App de Supervisores', M, 290);
+      doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' });
+    }
+    const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    return { blob: doc.output('blob'), nombre: 'Control_diario_' + limpio(zonaTxt()) + '_' + DATOS.fecha + '.pdf' };
+  }
 
   /* ---------- Inicio ---------- */
   if (PIN) { $('pinBox').classList.add('oculto'); entrar(PIN, true); }
