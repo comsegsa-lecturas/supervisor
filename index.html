@@ -104,7 +104,7 @@
 
   <div id="app" class="oculto">
     <div id="instalar"><img src="icon-192.png" alt=""><div><b>Instala la app</b><br>Tendrás el control diario en tu pantalla de inicio.</div><button type="button" id="btnInstalar">Instalar</button></div>
-    <div class="modos"><button type="button" id="mDia" class="on">🏍️ Check List y ASST</button><button type="button" id="mForm">🎓 Formaciones</button><button type="button" id="mErr">📲 Errores de lectura</button></div>
+    <div class="modos"><button type="button" id="mDia" class="on">🏍️ Check List y ASST</button><button type="button" id="mForm">🎓 Formaciones</button><button type="button" id="mErr">📲 Errores de lectura</button><button type="button" id="mAp">☀️ Autoproductores</button><button type="button" id="mPe">🤝 Puntos de encuentro</button></div>
 
     <div class="card">
       <div class="fila">
@@ -116,6 +116,8 @@
         <div id="wrapFSel" class="oculto"><label class="lb" for="fForm">Formación</label><select id="fForm"></select></div>
         <div id="wrapErr" class="oculto"><label class="lb" for="ePer">Periodo</label>
           <div style="display:grid;grid-template-columns:auto 1fr;gap:6px"><select id="ePer" style="width:auto"><option value="mes">Mes</option><option value="dia">Día</option></select><input id="eMes" type="month"><input id="eDia" type="date" class="oculto"></div></div>
+        <div id="wrapAp" class="oculto"><label class="lb" for="aMes">Mes</label><input id="aMes" type="month"></div>
+        <div id="wrapPe" class="oculto"><label class="lb" for="pMes">Mes</label><input id="pMes" type="month"></div>
         <button class="btn" id="btnAct" type="button">🔄 Actualizar</button>
       </div>
       <div class="act" id="actInfo"></div>
@@ -196,6 +198,54 @@
       </div>
       <div class="lst" id="elista"><div class="vacio">Cargando…</div></div>
     </div>
+
+    <div id="modoAp" class="oculto">
+      <div class="kpis">
+        <div class="kpi" data-f="oficinas"><b id="akExig" style="color:var(--azul2)">–</b><span>Exigibles a hoy</span></div>
+        <div class="kpi ok" data-f="oficinas"><b id="akIng">–</b><span>Ingresados</span></div>
+        <div class="kpi al" data-f="lectores"><b id="akEnf">–</b><span>En fecha</span></div>
+        <div class="kpi ck" data-f="urgentes"><b id="akUrg">–</b><span>Leído sin fotos</span></div>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <div class="pct"><span id="apctTxt">Autoproductores</span><span id="apctNum">–</span></div>
+        <div class="barra"><i id="apctBar"></i></div>
+      </div>
+      <div class="chips" id="achips">
+        <button type="button" data-f="urgentes" class="on">🚨 Leído sin fotos</button>
+        <button type="button" data-f="vencidos">Vencidos</button>
+        <button type="button" data-f="lectores">Por lector</button>
+        <button type="button" data-f="oficinas">Por oficina</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px">
+        <input id="abuscar" placeholder="🔎 Itinerario, NIS, medidor o lector" autocomplete="off">
+        <button class="btn sec" id="acopiar" type="button" title="Copiar itinerarios leídos sin fotos">📋</button>
+        <button class="btn sec" id="abtnPdf" type="button" title="PDF de autoproductores">📄 PDF</button>
+      </div>
+      <div class="lst" id="alista"><div class="vacio">Cargando…</div></div>
+    </div>
+
+    <div id="modoPe" class="oculto">
+      <button class="btn rojo" id="peNuevo" type="button" style="width:100%;padding:15px;font-size:16px;margin-bottom:12px">➕ Registrar punto de encuentro</button>
+      <div class="kpis">
+        <div class="kpi" data-f="lista"><b id="pkN" style="color:var(--azul2)">–</b><span>Realizados</span></div>
+        <div class="kpi ok" data-f="cumpl"><b id="pkSem">–</b><span>Al día esta semana</span></div>
+        <div class="kpi al" data-f="cumpl"><b id="pkCum">–</b><span>Cumplimiento</span></div>
+        <div class="kpi" data-f="lista"><b id="pkAsis" style="color:var(--azul2)">–</b><span>Asistentes</span></div>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <div class="pct"><span id="ppctTxt">Meta</span><span id="ppctNum">–</span></div>
+        <div class="barra"><i id="ppctBar"></i></div>
+      </div>
+      <div class="chips" id="pchips">
+        <button type="button" data-f="cumpl" class="on">Cumplimiento por oficina</button>
+        <button type="button" data-f="lista">Realizados</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
+        <button class="btn sec" id="pcopiar" type="button">📋 Copiar pendientes</button>
+        <button class="btn sec" id="pbtnPdf" type="button">📄 PDF</button>
+      </div>
+      <div class="lst" id="plista"><div class="vacio">Cargando…</div></div>
+    </div>
   </div>
 </main>
 
@@ -231,7 +281,7 @@
     api('entrar', [pin]).then(r => {
       PIN = pin; LS.set('sup_pin', pin); EST = r.estructura; $('toast').style.display = 'none';
       $('pinBox').classList.add('oculto'); $('app').classList.remove('oculto'); $('salir').classList.remove('oculto');
-      armarFiltros(); prepErr(); cargar(false); ponModo(MODO);
+      armarFiltros(); prepErr(); prepAp(); prepPe(); cargar(false); ponModo(MODO);
     }).catch(e => { if (!silencioso) toast('⚠ '+e.message); $('pinBox').classList.remove('oculto'); })
       .finally(() => $('entrar').disabled = false);
   }
@@ -251,10 +301,10 @@
     const r = $('fReg').value, ofs = r ? EST[r] : Object.keys(EST).flatMap(k => EST[k]);
     $('fOf').innerHTML = '<option value="">Todas</option>' + ofs.map(o => '<option>'+esc(o)+'</option>').join('');
   }
-  $('fReg').onchange = () => { llenarOficinas(); LS.set('sup_reg', $('fReg').value); LS.set('sup_of', ''); pintar(); pintarForm(); pintarErr(); };
-  $('fOf').onchange = () => { LS.set('sup_of', $('fOf').value); pintar(); pintarForm(); pintarErr(); };
+  $('fReg').onchange = () => { llenarOficinas(); LS.set('sup_reg', $('fReg').value); LS.set('sup_of', ''); pintar(); pintarForm(); pintarErr(); pintarAp(); pintarPe(); };
+  $('fOf').onchange = () => { LS.set('sup_of', $('fOf').value); pintar(); pintarForm(); pintarErr(); pintarAp(); pintarPe(); };
   $('fFecha').onchange = () => cargar(false);
-  $('btnAct').onclick = () => MODO === 'form' ? cargarForm(true) : MODO === 'err' ? cargarErr(true) : cargar(true);
+  $('btnAct').onclick = () => ({ form: cargarForm, err: cargarErr, ap: cargarAp, pe: cargarPe }[MODO] || cargar)(true);
   $('buscar').addEventListener('input', pintar);
   document.querySelectorAll('#chips button').forEach(b => b.onclick = () => ponFiltro(b.dataset.f));
   document.querySelectorAll('#modoDia .kpi').forEach(k => k.onclick = () => ponFiltro(k.dataset.f));
@@ -416,12 +466,20 @@
   function cargarScript(u){ return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el generador de PDF. Revisa tu señal.')); document.head.appendChild(s); }); }
   async function libsPdf(){ if (!(window.jspdf && window.jspdf.jsPDF)) { await cargarScript(LIBS_PDF[0]); } if (!window.jspdf.jsPDF.API.autoTable) await cargarScript(LIBS_PDF[1]); }
 
+  /* PDF de cada pestaña: [datos cargados, subtítulo, título, texto de la casilla, armar, mensaje] */
+  function pdfDe(m){
+    return ({
+      dia: [DATOS, () => fechaBonita(DATOS.fecha), 'de resumen', 'Incluir la lista completa de lectores', armarPdf, textoPdf],
+      form: [FD, () => $('fForm').value ? $('fForm').value + ' · ' + fTit($('fForm').value) : 'Todas las formaciones activas', 'de Formaciones', 'Incluir la lista completa (estado de cada lector en cada formación)', armarPdfForm, textoPdfForm],
+      err: [ED, () => ED.per.txt, 'de Errores de lectura', 'Incluir el detalle de cada reporte (datos ingresados y enlace a la foto)', armarPdfErr, textoPdfErr],
+      ap: [AD, () => nomMes(AD.mes), 'de Autoproductores', 'Incluir el detalle de suministros (NIS y medidor) sin fotos', armarPdfAp, textoPdfAp],
+      pe: [PD, () => nomMes(PD.mes), 'de Puntos de Encuentro', 'Incluir lugar y observaciones de cada punto', armarPdfPe, textoPdfPe]
+    })[m];
+  }
   $('btnPdf').onclick = () => {
-    const form = MODO === 'form', err = MODO === 'err';
-    if (form ? !FD : err ? !ED : !DATOS) return;
-    const sub = form ? ($('fForm').value ? $('fForm').value + ' · ' + fTit($('fForm').value) : 'Todas las formaciones activas') : err ? ED.per.txt : fechaBonita(DATOS.fecha);
-    $('detHoja').innerHTML = '<h3>📄 PDF ' + (form ? 'de Formaciones' : err ? 'de Errores de lectura' : 'de resumen') + '</h3><div class="sub">'+esc(zonaTxt())+' · '+esc(sub)+'</div>' +
-      '<label style="display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0 14px"><input type="checkbox" id="pdfTodos" style="width:22px;height:22px"> ' + (form ? 'Incluir la lista completa (estado de cada lector en cada formación)' : err ? 'Incluir el detalle de cada reporte (datos ingresados y enlace a la foto)' : 'Incluir la lista completa de lectores') + '</label>' +
+    const c = pdfDe(MODO); if (!c || !c[0]) return;
+    $('detHoja').innerHTML = '<h3>📄 PDF ' + c[2] + '</h3><div class="sub">'+esc(zonaTxt())+' · '+esc(c[1]())+'</div>' +
+      '<label style="display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0 14px"><input type="checkbox" id="pdfTodos" style="width:22px;height:22px"> ' + c[3] + '</label>' +
       '<button class="btn" type="button" id="pdfWa" style="width:100%;background:#1FA855;padding:15px;font-size:16px">💬 Compartir por WhatsApp</button>' +
       '<button class="btn sec" type="button" id="pdfDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>' +
       '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
@@ -451,10 +509,10 @@
     const b1 = $('pdfWa'), b2 = $('pdfDesc'); b1.disabled = b2.disabled = true; const t0 = b1.textContent; b1.textContent = '⏳ Generando PDF…';
     try {
       await libsPdf();
-      const { blob, nombre } = MODO === 'form' ? armarPdfForm($('pdfTodos').checked) : MODO === 'err' ? armarPdfErr($('pdfTodos').checked) : armarPdf($('pdfTodos').checked);
+      const { blob, nombre } = pdfDe(MODO)[4]($('pdfTodos').checked);
       const archivo = new File([blob], nombre, { type: 'application/pdf' });
       if (compartir && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        const texto = MODO === 'form' ? textoPdfForm() : MODO === 'err' ? textoPdfErr() : textoPdf();
+        const texto = pdfDe(MODO)[5]();
         try { navigator.clipboard && navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
         try {
           await navigator.share({ files: [archivo], title: nombre.replace('.pdf',''), text: texto });
@@ -465,7 +523,7 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
         if (compartir) {
-          try { navigator.clipboard && navigator.clipboard.writeText(MODO === 'form' ? textoPdfForm() : MODO === 'err' ? textoPdfErr() : textoPdf()).catch(() => {}); } catch (e) {}
+          try { navigator.clipboard && navigator.clipboard.writeText(pdfDe(MODO)[5]()).catch(() => {}); } catch (e) {}
           toast('Tu teléfono no permite compartir directo: el PDF se descargó y el mensaje quedó copiado. Envíalo desde WhatsApp › Adjuntar › Documento y pega el mensaje.', 7000);
         }
         else toast('✓ PDF descargado');
@@ -571,9 +629,9 @@
   let MODO = LS.get('sup_modo', 'dia'), FD = null, FFILTRO = 'pendientes';
 
   /* Segunda línea del encabezado según la pestaña (si se agrega otra pestaña, poner aquí su texto) */
-  const SUBTITULOS = { dia: 'Check List y ASST del día', form: 'Seguimiento de Formaciones', err: 'Reportes de Error de Lectura' };
+  const SUBTITULOS = { dia: 'Check List y ASST del día', form: 'Seguimiento de Formaciones', err: 'Reportes de Error de Lectura', ap: 'Ingreso de Fotos de Autoproductores', pe: 'Puntos de Encuentro' };
   /* Cada pestaña: [botón, sección, filtro propio] */
-  const PESTANAS = { dia: ['mDia','modoDia','wrapFecha'], form: ['mForm','modoForm','wrapFSel'], err: ['mErr','modoErr','wrapErr'] };
+  const PESTANAS = { dia: ['mDia','modoDia','wrapFecha'], form: ['mForm','modoForm','wrapFSel'], err: ['mErr','modoErr','wrapErr'], ap: ['mAp','modoAp','wrapAp'], pe: ['mPe','modoPe','wrapPe'] };
   function ponModo(m){
     if (!PESTANAS[m]) m = 'dia';
     MODO = m; LS.set('sup_modo', m);
@@ -582,11 +640,15 @@
       $(b).classList.toggle('on', k === m); $(sec).classList.toggle('oculto', k !== m); $(fil).classList.toggle('oculto', k !== m); });
     if (m === 'form') { if (!FD) cargarForm(false); else { pintarForm(); infoForm(); } }
     else if (m === 'err') { if (!ED) cargarErr(false); else { pintarErr(); infoErr(); } }
+    else if (m === 'ap') { if (!AD) cargarAp(false); else { pintarAp(); infoAp(); } }
+    else if (m === 'pe') { if (!PD) cargarPe(false); else { pintarPe(); infoPe(); } }
     else if (DATOS) $('actInfo').textContent = (DATOS.hoy ? 'Hoy' : fechaBonita(DATOS.fecha)) + ' · actualizado a las ' + DATOS.hora;
   }
   $('mDia').onclick = () => ponModo('dia');
   $('mForm').onclick = () => ponModo('form');
   $('mErr').onclick = () => ponModo('err');
+  $('mAp').onclick = () => ponModo('ap');
+  $('mPe').onclick = () => ponModo('pe');
   function infoForm(){ if (FD && MODO === 'form') $('actInfo').textContent = 'Formaciones · actualizado a las ' + FD.hora; }
 
   function cargarForm(forzar){
@@ -1126,6 +1188,494 @@
     return { blob: doc.output('blob'), nombre: 'Errores_' + limpio(zonaTxt()) + '_' + ED.per.desde + (ED.per.hasta !== ED.per.desde ? '_al_' + ED.per.hasta : '') + '.pdf' };
   }
   $('ebtnPdf').onclick = () => $('btnPdf').onclick();
+
+  /* =========================================================
+     AUTOPRODUCTORES (fotos de autoproductores)
+     ========================================================= */
+  let AD = null, AFILTRO = 'urgentes';
+  const nomMes = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' ' + y; };
+  function prepAp(){ $('aMes').max = mesActual(); if (!$('aMes').value) $('aMes').value = mesActual(); }
+  $('aMes').onchange = () => cargarAp(false);
+  function infoAp(){ if (AD && MODO === 'ap') $('actInfo').textContent = 'Autoproductores · ' + nomMes(AD.mes) + ' · actualizado a las ' + AD.hora; }
+  function cargarAp(forzar){
+    const ym = $('aMes').value || mesActual();
+    $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
+    api('autoprod', [PIN, ym]).then(d => { AD = d; infoAp(); pintarAp(); if (forzar) toast('✓ Autoproductores actualizado'); })
+      .catch(e => { $('alista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + '</div>'; toast('⚠ ' + e.message, 5000); })
+      .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
+  }
+  const normN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim();
+  function telLector(nombre){
+    if (!nombre || !DATOS) return '';
+    const n = normN(nombre), x = DATOS.lectores.find(l => normN(l.n) === n);
+    return x ? x.t : '';
+  }
+  function aDatos(){
+    const r = $('fReg').value, o = $('fOf').value, ok = x => (!r || x.r === r) && (!o || x.o === o);
+    const ofs = Object.keys(AD.oficinas).filter(k => ok(Object.assign({ o: k }, AD.oficinas[k]))).map(k => Object.assign({ o: k }, AD.oficinas[k]));
+    const t = ofs.reduce((a, x) => { ['sum','exig','ing','enf','tarde','pl','pv','pf'].forEach(k => a[k] += x[k]); return a; }, { sum:0, exig:0, ing:0, enf:0, tarde:0, pl:0, pv:0, pf:0 });
+    return { ofs, t, lect: AD.lectores.filter(ok), pend: AD.pend.filter(ok) };
+  }
+  const pctTxt = (a, b) => b ? Math.round(a * 100 / b) + '%' : '–';
+
+  document.querySelectorAll('#achips button').forEach(b => b.onclick = () => ponAFiltro(b.dataset.f));
+  document.querySelectorAll('#modoAp .kpi').forEach(k => k.onclick = () => ponAFiltro(k.dataset.f));
+  function ponAFiltro(f){
+    AFILTRO = f;
+    document.querySelectorAll('#achips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    document.querySelectorAll('#modoAp .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === f));
+    pintarAp();
+  }
+  $('abuscar').addEventListener('input', pintarAp);
+
+  function pintarAp(){
+    if (!AD) return;
+    const { ofs, t, lect, pend } = aDatos();
+    $('akExig').textContent = t.exig; $('akIng').textContent = pctTxt(t.ing, t.exig);
+    $('akEnf').textContent = pctTxt(t.enf, t.exig); $('akUrg').textContent = t.pl;
+    const p = t.exig ? Math.round(t.enf * 100 / t.exig) : 0;
+    $('apctTxt').textContent = 'En fecha: ' + t.enf + ' · Tarde: ' + t.tarde + ' · Sin fotos: ' + (t.pl + t.pv);
+    $('apctNum').textContent = p + '% en fecha'; $('apctBar').style.width = p + '%';
+    $('apctBar').style.background = p >= 90 ? 'var(--verde)' : p >= 70 ? 'var(--nar)' : 'var(--rojo)';
+    const q = $('abuscar').value.trim().toUpperCase();
+    let h = '';
+    if (AFILTRO === 'urgentes' || AFILTRO === 'vencidos') {
+      const tipo = AFILTRO === 'urgentes' ? 'L' : 'V';
+      const L = pend.filter(g => g.t === tipo && (!q || g.it.includes(q) || g.ctrl.includes(q) || normN(g.lec).includes(normN(q)) || g.s.some(s => s[0].includes(q) || s[1].toUpperCase().includes(q))));
+      if (!L.length) { $('alista').innerHTML = '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : tipo === 'L' ? '🎉 No hay itinerarios leídos sin fotos' : '🎉 No hay pendientes vencidos') + '</div>'; return; }
+      let grupo = null;
+      L.sort((a, b) => a.o.localeCompare(b.o) || a.fp.localeCompare(b.fp) || a.it.localeCompare(b.it, undefined, { numeric: true })).forEach(g => {
+        if (g.o !== grupo) { grupo = g.o; h += '<div class="grp">' + esc(g.o) + '</div>'; }
+        const dias = Math.max(0, Math.round((new Date(AD.hoy) - new Date(g.fp)) / 864e5));
+        h += '<div class="it" data-k="' + esc(g.o + '|' + g.it + '|' + g.fp + '|' + g.t) + '"><div class="av ' + (tipo === 'L' ? 'r' : 'n') + '">' + g.s.length + '</div><div class="tx"><b>Itinerario ' + esc(g.it) + '</b><small>Previsto ' + esc(fechaBonita(g.fp)) + (dias ? ' · ' + dias + ' día' + (dias > 1 ? 's' : '') + ' de atraso' : '') + '</small>' +
+             '<div class="bd"><span class="b ' + (tipo === 'L' ? 'no' : 'al') + '">' + g.s.length + ' sin fotos</span>' + (g.lec ? '<span class="b gr">' + esc(corto(g.lec)) + '</span>' : '<span class="b gr">Lector sin identificar</span>') + '</div></div></div>';
+      });
+      $('alista').innerHTML = h;
+      $('alista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleAp(pend.find(g => (g.o + '|' + g.it + '|' + g.fp + '|' + g.t) === el.dataset.k)));
+      return;
+    }
+    if (AFILTRO === 'oficinas') {
+      if (!ofs.length) { $('alista').innerHTML = '<div class="vacio">Sin datos en este mes</div>'; return; }
+      ofs.sort((a, b) => (a.exig ? a.enf / a.exig : 1) - (b.exig ? b.enf / b.exig : 1)).forEach(o => {
+        const pp = o.exig ? Math.round(o.enf * 100 / o.exig) : 0;
+        h += '<div class="it"><div class="av ' + (pp >= 90 ? 'v' : pp >= 70 ? 'n' : 'r') + '" style="font-size:12px">' + pp + '%</div><div class="tx"><b>' + esc(o.o) + '</b><small>' + esc(o.r) + ' · ' + o.exig + ' exigibles · ' + o.ing + ' ingresados</small>' +
+             '<div class="bd"><span class="b si">En fecha ' + o.enf + '</span><span class="b al">Tarde ' + o.tarde + '</span>' + (o.pl ? '<span class="b no">Leído sin fotos ' + o.pl + '</span>' : '') + (o.pv ? '<span class="b no">Vencidos ' + o.pv + '</span>' : '') + '</div></div></div>';
+      });
+      $('alista').innerHTML = h; return;
+    }
+    // Cumplimiento por lector (los que ingresaron fotos en el mes)
+    const L = lect.filter(l => !q || normN(l.n).includes(normN(q))).sort((a, b) => (a.enf / a.ing) - (b.enf / b.ing) || b.ing - a.ing);
+    if (!L.length) { $('alista').innerHTML = '<div class="vacio">Sin ingresos en este mes</div>'; return; }
+    let grupo = null;
+    L.sort((a, b) => a.o.localeCompare(b.o) || (a.enf / a.ing) - (b.enf / b.ing)).forEach(l => {
+      if (l.o !== grupo) { grupo = l.o; h += '<div class="grp">' + esc(l.o) + '</div>'; }
+      const pp = Math.round(l.enf * 100 / l.ing);
+      h += '<div class="it" data-n="' + esc(l.o + '|' + l.n) + '"><div class="av ' + (pp >= 90 ? 'v' : pp >= 70 ? 'n' : 'r') + '" style="font-size:12px">' + pp + '%</div><div class="tx"><b>' + esc(l.n) + '</b><small>' + l.ing + ' fotos ingresadas</small>' +
+           '<div class="bd"><span class="b si">En fecha ' + l.enf + '</span>' + (l.tarde ? '<span class="b al">Tarde ' + l.tarde + ' · prom. ' + (l.dias / l.tarde).toFixed(1) + ' días</span>' : '') + '</div></div></div>';
+    });
+    $('alista').innerHTML = h;
+    $('alista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleLecAp(lect.find(l => (l.o + '|' + l.n) === el.dataset.n)));
+  }
+
+  function mensajeAp(lec, grupos){
+    const nom = lec.split(' ')[0], p = [], tot = grupos.reduce((t, g) => t + g.s.length, 0);
+    p.push('*Hola ' + nom + ', buen día.*');
+    p.push('Tienes *' + tot + '* suministro' + (tot > 1 ? 's' : '') + ' de *autoproductores* sin fotografías ingresadas:' +
+      grupos.map(g => '\n• Itinerario *' + g.it + '* (previsto ' + fechaBonita(g.fp) + '): *' + g.s.length + '*' + (g.t === 'L' ? ' — itinerario ya leído' : '')).join(''));
+    p.push('Por favor ingresa las fotografías *hoy mismo*.');
+    p.push('A tus comentarios,');
+    p.push('*Supervisión COMSEGSA*');
+    return p.join('\n\n');
+  }
+  function botonesWa(lec, grupos){
+    const t = telLector(lec);
+    if (!lec) return '<p style="font-size:12.5px;color:var(--t2);margin:6px 0 0">No se identificó al lector de este itinerario.</p>';
+    if (!t) return '<p style="font-size:12.5px;color:var(--t2);margin:6px 0 0">' + esc(lec) + ' no tiene teléfono en la lista LECTORES.</p>';
+    const tel = t.length === 8 ? '502' + t : t;
+    return '<div class="acc"><a class="wa" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(mensajeAp(lec, grupos)) + '" target="_blank" rel="noopener">💬 WhatsApp</a><a class="tel" href="tel:+' + tel + '">📞 Llamar</a></div>';
+  }
+  function detalleAp(g){
+    let h = '<h3>Itinerario ' + esc(g.it) + '</h3><div class="sub">' + esc(g.o) + ' · ' + esc(g.r) + ' · control ' + esc(g.ctrl) + '<br>Fecha prevista ' + esc(fechaBonita(g.fp)) + ' · ' + (g.t === 'L' ? '<b style="color:var(--rojo)">itinerario ya leído</b>' : 'vencido') + (g.lec ? '<br>Lector: <b>' + esc(g.lec) + '</b>' : '') + '</div>';
+    h += '<div class="sec"><h4>' + g.s.length + ' suministro' + (g.s.length > 1 ? 's' : '') + ' sin fotos</h4>' + g.s.map(s => '<p>NIS <b>' + esc(s[0]) + '</b> · Medidor ' + esc(s[1]) + '</p>').join('') + '</div>';
+    const otros = AD.pend.filter(x => x.lec && x.lec === g.lec);
+    h += botonesWa(g.lec, otros.length ? otros : [g]);
+    h += '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+  }
+  function detalleLecAp(l){
+    const pp = Math.round(l.enf * 100 / l.ing), pend = AD.pend.filter(x => x.lec === l.n);
+    let h = '<h3>' + esc(l.n) + '</h3><div class="sub">' + esc(l.o) + ' · ' + esc(l.r) + ' · ' + nomMes(AD.mes) + '</div>';
+    h += '<div class="sec"><p>Fotos ingresadas: <b>' + l.ing + '</b></p><p>En fecha: <b>' + l.enf + '</b> (' + pp + '%)</p><p>Tarde: <b>' + l.tarde + '</b>' + (l.tarde ? ' · promedio ' + (l.dias / l.tarde).toFixed(1) + ' días de atraso' : '') + '</p></div>';
+    if (pend.length) h += '<div class="sec"><h4>Pendientes sin fotos</h4>' + pend.map(g => '<p>Itinerario <b>' + esc(g.it) + '</b> · ' + esc(fechaBonita(g.fp)) + ' · ' + g.s.length + ' suministro(s)</p>').join('') + '</div>' + botonesWa(l.n, pend);
+    h += '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+  }
+
+  $('acopiar').onclick = () => {
+    if (!AD) return;
+    const L = aDatos().pend.filter(g => g.t === 'L');
+    if (!L.length) return toast('🎉 No hay itinerarios leídos sin fotos');
+    let t = '*Autoproductores sin fotos · ' + zonaTxt() + '*\n_Itinerario ya leído · ' + nomMes(AD.mes) + '_\n';
+    L.sort((a, b) => a.o.localeCompare(b.o) || a.fp.localeCompare(b.fp)).forEach(g => t += '• ' + g.o + ' · Itin. ' + g.it + ' (' + fechaBonita(g.fp).slice(0, 5) + '): ' + g.s.length + (g.lec ? ' · ' + corto(g.lec) : '') + '\n');
+    t += '\nPor favor ingresar las fotografías hoy mismo.';
+    const ok = () => toast('✓ Lista copiada (' + L.length + ' itinerarios). Pégala en WhatsApp.');
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copia la lista:', t)); else prompt('Copia la lista:', t);
+  };
+
+  function textoPdfAp(){
+    const { t } = aDatos();
+    const p = [];
+    p.push('*Ingreso de Fotos de Autoproductores · ' + zonaTxt() + '*\nMes: *' + nomMes(AD.mes) + '*');
+    p.push('📋 Exigibles a hoy: *' + t.exig + '*\n📷 Ingresados: *' + t.ing + '* (' + pctTxt(t.ing, t.exig) + ')\n✅ En fecha: *' + t.enf + '* (' + pctTxt(t.enf, t.exig) + ')\n🚨 Itinerario leído sin fotos: *' + t.pl + '*');
+    p.push('Adjunto el detalle en PDF.'); p.push('A tus comentarios,'); p.push('*Supervisión COMSEGSA*');
+    return p.join('\n\n');
+  }
+  function armarPdfAp(incluirTodos){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth(), M = 12;
+    const AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
+    const { ofs, t, lect, pend } = aDatos();
+    const ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2);
+    const col = v => v >= 90 ? VERDE : v >= 70 ? NAR : ROJO;
+    doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
+    try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text('Ingreso de Fotos de Autoproductores', M + 23, 12);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(zonaTxt() + '   ·   Mes: ' + nomMes(AD.mes) + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19);
+    doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
+    const pe = t.exig ? Math.round(t.enf * 100 / t.exig) : 0;
+    const kp = [['Exigibles a hoy', String(t.exig), AZUL], ['Ingresados', t.ing + ' (' + pctTxt(t.ing, t.exig) + ')', VERDE], ['En fecha', pe + '%', col(pe)], ['Tarde', String(t.tarde), NAR], ['Leído sin fotos', String(t.pl), ROJO]];
+    const bw = (W - 2*M - 4*3) / 5; let y = 34;
+    kp.forEach((k, i) => { const x = M + i * (bw + 3);
+      doc.setDrawColor(213,219,231); doc.setFillColor(247,249,252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+      doc.setTextColor(...k[2]); doc.setFont('helvetica','bold'); doc.setFontSize(k[1].length > 9 ? 11 : 15); doc.text(k[1], x + bw/2, y + 9, { align: 'center' });
+      doc.setTextColor(...GRIS); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.text(k[0], x + bw/2, y + 14.5, { align: 'center' }); });
+    y += 26;
+    const estilo = { theme: 'grid', margin: { left: M, right: M }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [221,226,236], lineWidth: 0.2, textColor: [26,34,56] },
+                     headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247,249,252] } };
+    const titulo = s => { if (y > 265) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+    const tabla = (head, body, extra) => { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [head], body }, extra || {})); y = doc.lastAutoTable.finalY + 9; };
+    const pctCol = i => (d => { if (d.section === 'body' && d.column.index === i) { d.cell.styles.textColor = col(parseInt(d.cell.raw) || 0); d.cell.styles.fontStyle = 'bold'; } });
+    titulo('Cumplimiento por oficina');
+    tabla(['Región','Oficina','Exigibles','Ingresados','En fecha','Tarde','Leído sin fotos','% en fecha'],
+      ofs.sort((a, b) => a.r.localeCompare(b.r) || a.o.localeCompare(b.o)).map(o => [o.r, o.o, o.exig, o.ing, o.enf, o.tarde, o.pl, pctTxt(o.enf, o.exig)]),
+      { columnStyles: { 2:{halign:'center'}, 3:{halign:'center'}, 4:{halign:'center'}, 5:{halign:'center'}, 6:{halign:'center'}, 7:{halign:'center'} }, didParseCell: pctCol(7) });
+    const urg = pend.filter(g => g.t === 'L').sort((a, b) => a.o.localeCompare(b.o) || a.fp.localeCompare(b.fp));
+    titulo('Urgente: itinerario leído sin fotos (' + urg.reduce((s, g) => s + g.s.length, 0) + ' suministros)');
+    if (urg.length) tabla(['Oficina','Itinerario','Fecha prevista','Días atraso','Suministros','Lector'], urg.map(g => [g.o, g.it, fechaBonita(g.fp), Math.max(0, Math.round((new Date(AD.hoy) - new Date(g.fp)) / 864e5)), g.s.length, g.lec || '—']),
+      { columnStyles: { 1:{halign:'center'}, 2:{halign:'center'}, 3:{halign:'center', textColor: ROJO, fontStyle:'bold'}, 4:{halign:'center'} } });
+    else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.text('No hay itinerarios leídos sin fotos.', M, y + 3); y += 11; }
+    const ven = pend.filter(g => g.t === 'V');
+    if (ven.length) { titulo('Pendientes vencidos (' + ven.reduce((s, g) => s + g.s.length, 0) + ')');
+      tabla(['Oficina','Itinerario','Fecha prevista','Suministros','Lector'], ven.map(g => [g.o, g.it, fechaBonita(g.fp), g.s.length, g.lec || '—'])); }
+    titulo('Cumplimiento por lector (de menor a mayor % en fecha)');
+    const L = lect.filter(l => l.n !== '(Sin nombre)').sort((a, b) => (a.enf / a.ing) - (b.enf / b.ing) || b.ing - a.ing);
+    tabla(['Oficina','Lector','Ingresados','En fecha','Tarde','Prom. días atraso','% en fecha'], L.map(l => [l.o, l.n, l.ing, l.enf, l.tarde, l.tarde ? (l.dias / l.tarde).toFixed(1) : '—', pctTxt(l.enf, l.ing)]),
+      { columnStyles: { 2:{halign:'center'}, 3:{halign:'center'}, 4:{halign:'center'}, 5:{halign:'center'}, 6:{halign:'center'} }, didParseCell: pctCol(6) });
+    const sinN = lect.filter(l => l.n === '(Sin nombre)').reduce((s, l) => s + l.ing, 0);
+    if (sinN) { doc.setTextColor(...GRIS); doc.setFontSize(8); doc.text('Además hay ' + sinN + ' ingresos sin nombre de lector ("Verificar Nombre").', M, y - 5); y += 2; }
+    if (incluirTodos && urg.length) {
+      titulo('Detalle de suministros con itinerario leído sin fotos');
+      const filas = []; urg.forEach(g => g.s.forEach(s => filas.push([g.o, g.it, fechaBonita(g.fp), s[0], s[1], g.lec || '—'])));
+      tabla(['Oficina','Itinerario','Fecha prevista','NIS','Medidor','Lector'], filas, { styles: Object.assign({}, estilo.styles, { fontSize: 7.5 }) });
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica','normal');
+      doc.text('COMSEGSA Lecturas · App de Supervisores · Autoproductores', M, 290); doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' }); }
+    const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    return { blob: doc.output('blob'), nombre: 'Autoproductores_' + limpio(zonaTxt()) + '_' + AD.mes + '.pdf' };
+  }
+  $('abtnPdf').onclick = () => $('btnPdf').onclick();
+
+  /* =========================================================
+     PUNTOS DE ENCUENTRO
+     ========================================================= */
+  let PD = null, PFILTRO = 'cumpl', PE_FOTOS = { listado: '', grupo: '' }, PE_GPS = null;
+  function prepPe(){ $('pMes').max = mesActual(); if (!$('pMes').value) $('pMes').value = mesActual(); }
+  $('pMes').onchange = () => cargarPe(false);
+  function infoPe(){ if (PD && MODO === 'pe') $('actInfo').textContent = 'Puntos de encuentro · ' + nomMes(PD.mes) + ' · actualizado a las ' + PD.hora; }
+  function cargarPe(forzar){
+    const ym = $('pMes').value || mesActual();
+    $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
+    return api('puntos', [PIN, ym]).then(d => { PD = d; infoPe(); pintarPe(); if (forzar) toast('✓ Puntos de encuentro actualizados'); })
+      .catch(e => { $('plista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + '</div>'; toast('⚠ ' + e.message, 6000); })
+      .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
+  }
+  /* Lunes de la semana de una fecha 'yyyy-mm-dd' */
+  const lunes = f => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+  function semanasMes(ym, hoy){   // lunes de cada semana del mes hasta hoy
+    const out = [], fin = ym === hoy.slice(0, 7) ? hoy : finDeMes(ym);
+    let l = lunes(ym + '-01');
+    while (l <= fin) { out.push(l); const d = new Date(l + 'T12:00:00'); d.setDate(d.getDate() + 7); l = d.toISOString().slice(0, 10); }
+    return out;
+  }
+  function pDatos(){
+    const r = $('fReg').value, o = $('fOf').value;
+    const ofs = (r ? EST[r] : Object.keys(EST).flatMap(k => EST[k])).filter(x => !o || x === o);
+    const pts = PD.puntos.filter(p => ofs.includes(p.o));
+    const sem = semanasMes(PD.mes, PD.hoy), actual = PD.mes === PD.hoy.slice(0, 7) ? lunes(PD.hoy) : null;
+    const filas = ofs.map(of => {
+      const P = pts.filter(p => p.o === of);
+      const semana = actual ? P.filter(p => lunes(p.f) === actual).length : null;
+      return { o: of, r: Object.keys(EST).find(k => EST[k].includes(of)), n: P.length, meta: PD.meta * sem.length, semana, asis: P.reduce((t, p) => t + p.n, 0) };
+    });
+    return { ofs, pts, sem, actual, filas };
+  }
+
+  document.querySelectorAll('#pchips button').forEach(b => b.onclick = () => ponPFiltro(b.dataset.f));
+  document.querySelectorAll('#modoPe .kpi').forEach(k => k.onclick = () => ponPFiltro(k.dataset.f));
+  function ponPFiltro(f){
+    PFILTRO = f;
+    document.querySelectorAll('#pchips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    document.querySelectorAll('#modoPe .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === f));
+    pintarPe();
+  }
+
+  function pintarPe(){
+    if (!PD) return;
+    const { pts, filas, actual, sem } = pDatos();
+    const metaMes = filas.reduce((t, f) => t + f.meta, 0), hechos = filas.reduce((t, f) => t + Math.min(f.n, f.meta), 0);
+    const pc = metaMes ? Math.round(hechos * 100 / metaMes) : 0;
+    $('pkN').textContent = pts.length;
+    $('pkSem').textContent = actual ? filas.filter(f => f.semana >= PD.meta).length + '/' + filas.length : '—';
+    $('pkCum').textContent = pc + '%';
+    $('pkAsis').textContent = pts.reduce((t, p) => t + p.n, 0);
+    $('ppctTxt').textContent = 'Meta: ' + PD.meta + ' por semana por oficina · ' + sem.length + ' semana' + (sem.length > 1 ? 's' : '') + ' en el mes';
+    $('ppctNum').textContent = hechos + ' de ' + metaMes + ' · ' + pc + '%'; $('ppctBar').style.width = pc + '%';
+    $('ppctBar').style.background = pc >= 90 ? 'var(--verde)' : pc >= 60 ? 'var(--nar)' : 'var(--rojo)';
+    let h = '';
+    if (PFILTRO === 'lista') {
+      if (!pts.length) { $('plista').innerHTML = '<div class="vacio">No hay puntos de encuentro registrados en ' + esc(nomMes(PD.mes)) + '</div>'; return; }
+      pts.forEach(p => {
+        h += '<div class="it" data-id="' + esc(p.id) + '"><div class="av v" style="font-size:18px">🤝</div><div class="tx"><b>' + esc(p.tema) + '</b><small>' + esc(fechaBonita(p.f)) + (p.hi ? ' · ' + esc(p.hi) + (p.hf ? '–' + esc(p.hf) : '') : '') + ' · ' + esc(p.o) + '</small>' +
+             '<div class="bd"><span class="b gr">' + esc(corto(p.sup)) + '</span><span class="b si">👥 ' + p.n + ' asistentes</span></div></div></div>';
+      });
+      $('plista').innerHTML = h;
+      $('plista').querySelectorAll('.it').forEach(el => el.onclick = () => detallePunto(PD.puntos.find(p => p.id === el.dataset.id)));
+      return;
+    }
+    let grupo = null;
+    filas.sort((a, b) => (a.r || '').localeCompare(b.r || '') || (a.n / (a.meta || 1)) - (b.n / (b.meta || 1)) || a.o.localeCompare(b.o)).forEach(f => {
+      if (f.r !== grupo) { grupo = f.r; h += '<div class="grp">' + esc(f.r || '') + '</div>'; }
+      const ok = f.n >= f.meta, sOk = f.semana === null || f.semana >= PD.meta;
+      h += '<div class="it" data-o="' + esc(f.o) + '"><div class="av ' + (ok ? 'v' : f.n ? 'n' : 'r') + '">' + f.n + '</div><div class="tx"><b>' + esc(f.o) + '</b><small>' + f.n + ' de ' + f.meta + ' en el mes · ' + f.asis + ' asistentes</small><div class="bd">' +
+           (f.semana !== null ? '<span class="b ' + (sOk ? 'si' : 'no') + '">Esta semana: ' + f.semana + ' de ' + PD.meta + '</span>' : '') +
+           (ok ? '<span class="b si">✓ Meta del mes</span>' : '<span class="b al">Faltan ' + (f.meta - f.n) + '</span>') + '</div></div></div>';
+    });
+    $('plista').innerHTML = h;
+    $('plista').querySelectorAll('.it').forEach(el => el.onclick = () => { const P = pts.filter(p => p.o === el.dataset.o);
+      if (!P.length) return toast('Sin puntos de encuentro de ' + el.dataset.o + ' en ' + nomMes(PD.mes));
+      $('fOf').value = el.dataset.o; LS.set('sup_of', el.dataset.o); ponPFiltro('lista'); });
+  }
+
+  /* ---------- Formulario ---------- */
+  function procesarFotoPe(f, cual){
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      let max = 1600, q = 0.75, data = '';
+      for (let i = 0; i < 6; i++) {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        data = c.toDataURL('image/jpeg', q);
+        if (data.length * 0.75 / 1024 <= 450) break;
+        q = Math.max(0.5, q - 0.08); max = Math.round(max * 0.85);
+      }
+      PE_FOTOS[cual] = data; URL.revokeObjectURL(url);
+      $('pv_' + cual).innerHTML = '<img src="' + data + '" style="width:100%;border-radius:10px;display:block;margin-top:8px"><small style="color:var(--verde);font-weight:700">✓ Foto lista (' + Math.round(data.length * 0.75 / 1024) + ' KB)</small>';
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('⚠ No se pudo abrir esa imagen'); };
+    img.src = url;
+  }
+  function campoFoto(cual, titulo, ayuda, captura){
+    return '<label class="lb" style="margin-top:12px">' + titulo + ' *</label><p style="margin:0 0 6px;font-size:12.5px;color:var(--t2)">' + ayuda + '</p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="btn sec" style="text-align:center;cursor:pointer">📷 Tomar foto<input type="file" accept="image/*" capture="' + captura + '" data-f="' + cual + '" style="display:none"></label>' +
+      '<label class="btn sec" style="text-align:center;cursor:pointer">🖼️ Galería<input type="file" accept="image/*" data-f="' + cual + '" style="display:none"></label></div><div id="pv_' + cual + '"></div>';
+  }
+  $('peNuevo').onclick = () => {
+    PE_FOTOS = { listado: '', grupo: '' }; PE_GPS = null;
+    const ofs = Object.keys(EST).flatMap(k => EST[k]), m = LS.get('pe_sup', {});
+    const ofDef = $('fOf').value || m.o || '';
+    let h = '<h3>🤝 Registrar punto de encuentro</h3><div class="sub">Reunión del supervisor con el personal operativo</div>';
+    h += '<label class="lb">Código del supervisor *</label><input id="peCod" inputmode="numeric" value="' + esc(m.c || '') + '">' +
+         '<label class="lb" style="margin-top:10px">Nombre del supervisor *</label><input id="peSup" value="' + esc(m.n || '') + '">' +
+         '<div class="fila" style="margin-top:10px"><div><label class="lb">Oficina *</label><select id="peOf"><option value="">Elige…</option>' + ofs.map(o => '<option' + (o === ofDef ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></div>' +
+         '<div><label class="lb">Fecha *</label><input id="peFecha" type="date" max="' + hoyISO() + '" value="' + hoyISO() + '"></div></div>' +
+         '<div class="fila" style="margin-top:10px"><div><label class="lb">Hora inicio</label><input id="peHi" type="time"></div><div><label class="lb">Hora fin</label><input id="peHf" type="time"></div></div>' +
+         '<label class="lb" style="margin-top:10px">Lugar</label><input id="peLugar" placeholder="Ej. San Martín Jilotepeque">' +
+         '<label class="lb" style="margin-top:10px">Tema tratado con el personal *</label><input id="peTema" placeholder="Ej. Autocuidado">' +
+         '<label class="lb" style="margin-top:10px">Observaciones / acuerdos</label><textarea id="peObs" rows="3" style="width:100%;font-size:15px;padding:10px;border:1.5px solid var(--borde);border-radius:10px;font-family:inherit"></textarea>' +
+         '<label class="lb" style="margin-top:10px">No. de asistentes *</label><input id="peAsis" type="number" inputmode="numeric" min="1" max="200">' +
+         campoFoto('listado', '📝 Foto del listado de asistencia', 'La hoja de asistencia firmada, que se lean los nombres.', 'environment') +
+         campoFoto('grupo', '🤳 Selfie del grupo', 'Foto del supervisor con el personal en el punto de reunión.', 'user') +
+         '<p id="peGps" style="font-size:12.5px;color:var(--t2);margin:10px 0 0">📍 Tomando ubicación…</p>' +
+         '<button class="btn rojo" type="button" id="peGuardar" style="width:100%;margin-top:12px;padding:15px">GUARDAR PUNTO DE ENCUENTRO</button>' +
+         '<button class="btn sec cerrar" type="button" id="detCerrar">Cancelar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex';
+    $('detCerrar').onclick = () => $('det').style.display = 'none';
+    $('detHoja').querySelectorAll('input[type=file]').forEach(i => i.onchange = e => procesarFotoPe(e.target.files[0], e.target.dataset.f));
+    $('peCod').addEventListener('input', () => {
+      const c = $('peCod').value.trim(), l = DATOS && DATOS.lectores.find(x => String(x.c) === c && !x.fuera);
+      if (l) { $('peSup').value = l.n; if (!$('peOf').value && l.o) $('peOf').value = l.o; }
+    });
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { PE_GPS = p.coords; if ($('peGps')) $('peGps').textContent = '📍 Ubicación tomada (±' + Math.round(p.coords.accuracy) + ' m)'; },
+      () => { if ($('peGps')) $('peGps').textContent = '📍 Sin ubicación (opcional)'; }, { enableHighAccuracy: true, timeout: 15000 });
+    $('peGuardar').onclick = guardarPe;
+  };
+  function guardarPe(){
+    const d = { codigo: $('peCod').value.trim(), supervisor: $('peSup').value.trim(), oficina: $('peOf').value, fecha: $('peFecha').value,
+      hIni: $('peHi').value, hFin: $('peHf').value, lugar: $('peLugar').value.trim(), tema: $('peTema').value.trim(), obs: $('peObs').value.trim(),
+      asistentes: $('peAsis').value, fotoListado: PE_FOTOS.listado, fotoGrupo: PE_FOTOS.grupo,
+      lat: PE_GPS ? PE_GPS.latitude : '', lng: PE_GPS ? PE_GPS.longitude : '', envioId: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) };
+    const falta = !d.supervisor ? 'el nombre del supervisor' : !d.oficina ? 'la oficina' : !d.fecha ? 'la fecha' : !d.tema ? 'el tema tratado' : !(+d.asistentes > 0) ? 'el número de asistentes'
+                : !d.fotoListado ? 'la foto del listado' : !d.fotoGrupo ? 'la selfie del grupo' : '';
+    if (falta) return toast('Falta ' + falta);
+    const b = $('peGuardar'); b.disabled = true; b.textContent = 'GUARDANDO…';
+    api('guardarPunto', [PIN, d]).then(r => {
+      LS.set('pe_sup', { c: d.codigo, n: d.supervisor, o: d.oficina });
+      $('det').style.display = 'none'; toast('✓ Punto de encuentro guardado (' + r.id + ')', 4000);
+      $('pMes').value = d.fecha.slice(0, 7); cargarPe(false).then(() => { ponPFiltro('lista'); const p = PD && PD.puntos.find(x => x.id === r.id); if (p) detallePunto(p); });
+    }).catch(e => { toast('⚠ ' + e.message, 6000); b.disabled = false; b.textContent = 'GUARDAR PUNTO DE ENCUENTRO'; });
+  }
+
+  /* ---------- Detalle y PDF de un punto ---------- */
+  const FOTOS_PE = {};
+  function traerFoto(id){
+    if (FOTOS_PE[id]) return Promise.resolve(FOTOS_PE[id]);
+    return api('foto', [PIN, id]).then(f => (FOTOS_PE[id] = 'data:' + f.tipo + ';base64,' + f.datos));
+  }
+  function detallePunto(p){
+    const fila = (k, v) => v ? '<p><span style="color:var(--t2)">' + k + ':</span> <b>' + esc(v) + '</b></p>' : '';
+    let h = '<h3>🤝 ' + esc(p.tema) + '</h3><div class="sub">' + esc(p.id) + '</div>';
+    h += '<div class="sec">' + fila('Fecha', fechaBonita(p.f) + (p.hi ? ' · ' + p.hi + (p.hf ? ' a ' + p.hf : '') : '')) + fila('Supervisor', p.sup + (p.c ? ' (' + p.c + ')' : '')) + fila('Oficina', p.o + ' · ' + p.r) +
+         fila('Lugar', p.lugar) + fila('Asistentes', String(p.n)) + fila('Observaciones', p.obs) +
+         (p.g ? '<p><a href="https://www.google.com/maps?q=' + p.g[0] + ',' + p.g[1] + '" target="_blank" rel="noopener">📍 Ver ubicación</a></p>' : '') + '</div>';
+    h += '<div class="sec"><h4>🤳 Selfie del grupo</h4><div id="fg_' + esc(p.id) + '" class="vacio">Cargando foto…</div></div>';
+    h += '<div class="sec"><h4>📝 Listado de asistencia</h4><div id="fl_' + esc(p.id) + '" class="vacio">Cargando foto…</div></div>';
+    h += '<button class="btn" type="button" id="pePdfWa" style="width:100%;background:#1FA855;padding:14px">💬 Compartir PDF por WhatsApp</button>' +
+         '<button class="btn sec" type="button" id="pePdfDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>' +
+         '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    [['fg_', p.fg], ['fl_', p.fl]].forEach(([pre, id]) => traerFoto(id).then(u => { const el = $(pre + p.id); if (el) el.outerHTML = '<img src="' + u + '" style="width:100%;border-radius:10px;display:block">'; })
+      .catch(e => { const el = $(pre + p.id); if (el) el.textContent = '⚠ ' + e.message; }));
+    $('pePdfWa').onclick = () => pdfPunto(p, true);
+    $('pePdfDesc').onclick = () => pdfPunto(p, false);
+  }
+  const medidas = u => new Promise(ok => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => ok([4, 3]); i.src = u; });
+  async function pdfPunto(p, compartir){
+    const b1 = $('pePdfWa'), b2 = $('pePdfDesc'); b1.disabled = b2.disabled = true; const t0 = b1.textContent; b1.textContent = '⏳ Generando PDF…';
+    try {
+      await libsPdf();
+      const [fg, fl] = await Promise.all([traerFoto(p.fg), traerFoto(p.fl)]);
+      const [mg, ml] = await Promise.all([medidas(fg), medidas(fl)]);
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const W = 210, H = 297, M = 14, AZUL = [0, 31, 110], ROJO = [230, 0, 0], GRIS = [106, 116, 144], TX = [26, 34, 56];
+      const encabezado = () => {
+        doc.setFillColor(...AZUL); doc.rect(0, 0, W, 34, 'F'); doc.setFillColor(...ROJO); doc.rect(0, 34, W, 2, 'F');
+        doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text('PUNTO DE ENCUENTRO', M, 16);
+        doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.text('Región ' + p.r + '  ·  Oficina ' + p.o, M, 25);
+        try { doc.setFillColor(255,255,255); doc.roundedRect(W - M - 26, 4, 26, 26, 3, 3, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', W - M - 24.5, 5.5, 23, 23); } catch (e) {}
+        doc.setTextColor(...TX); doc.setFontSize(10.5); doc.setFont('helvetica','bold');
+        doc.text('Evidencia de la realización del punto de encuentro con el personal operativo.', M, 45);
+      };
+      const pie = (i) => { doc.setFillColor(...AZUL); doc.rect(0, H - 14, W, 14, 'F'); doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont('helvetica','bold');
+        doc.text('COMSEGSA LECTURAS', M, H - 5.5); doc.setFont('helvetica','normal'); doc.text(p.id + '  ·  Página ' + i + ' de 2', W - M, H - 5.5, { align: 'right' }); };
+      const caja = (x, y, w, h, tit, val) => { doc.setDrawColor(...AZUL); doc.setLineWidth(0.4); doc.rect(x, y, w, h);
+        doc.setFillColor(...AZUL); doc.rect(x, y, w, 7, 'F'); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text(tit, x + 2.5, y + 4.9);
+        doc.setTextColor(...TX); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(doc.splitTextToSize(String(val || '—'), w - 5), x + 2.5, y + 12.5); };
+      const foto = (u, m, x, y, w, h) => { const k = Math.min(w / m[0], h / m[1]), fw = m[0] * k, fh = m[1] * k; doc.addImage(u, 'JPEG', x + (w - fw) / 2, y + (h - fh) / 2, fw, fh); };
+      // Página 1
+      encabezado();
+      const cw = (W - 2 * M - 8) / 3;
+      caja(M, 50, cw, 17, 'Fecha de realización', fechaBonita(p.f)); caja(M + cw + 4, 50, cw, 17, 'Supervisor', p.sup); caja(M + 2 * (cw + 4), 50, cw, 17, 'Oficina', p.o);
+      caja(M, 70, cw, 17, 'Horario', p.hi ? p.hi + (p.hf ? ' a ' + p.hf : '') : '—'); caja(M + cw + 4, 70, cw, 17, 'Lugar', p.lugar); caja(M + 2 * (cw + 4), 70, cw, 17, 'No. de asistentes', String(p.n));
+      caja(M, 90, W - 2 * M, 18, 'Tema tratado con el personal', p.tema);
+      caja(M, 111, W - 2 * M, 24, 'Observaciones / acuerdos', p.obs || '—');
+      doc.setDrawColor(...AZUL); doc.rect(M, 138, W - 2 * M, H - 14 - 141); doc.setFillColor(...AZUL); doc.rect(M, 138, W - 2 * M, 7, 'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Evidencia fotográfica del punto de reunión', M + 2.5, 142.9);
+      foto(fg, mg, M + 2, 147, W - 2 * M - 4, H - 14 - 141 - 11);
+      pie(1);
+      // Página 2
+      doc.addPage(); encabezado();
+      doc.setDrawColor(...AZUL); doc.rect(M, 50, W - 2 * M, H - 14 - 54); doc.setFillColor(...AZUL); doc.rect(M, 50, W - 2 * M, 7, 'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Evidencia fotográfica del listado de asistentes', M + 2.5, 54.9);
+      foto(fl, ml, M + 2, 59, W - 2 * M - 4, H - 14 - 54 - 11);
+      pie(2);
+      const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+      const nombre = 'Punto_de_Encuentro_' + p.f + '_' + limpio(p.o) + '_' + limpio(p.sup) + '.pdf';
+      const blob = doc.output('blob'), archivo = new File([blob], nombre, { type: 'application/pdf' });
+      const texto = '*Punto de Encuentro · ' + p.o + '*\n\nFecha: *' + fechaBonita(p.f) + '*\nSupervisor: *' + p.sup + '*\nTema: *' + p.tema + '*\nAsistentes: *' + p.n + '*\n\nAdjunto la evidencia en PDF.\n\nA tus comentarios,\n\n*Supervisión COMSEGSA*';
+      if (compartir && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        try { navigator.clipboard && navigator.clipboard.writeText(texto).catch(() => {}); } catch (e) {}
+        try { await navigator.share({ files: [archivo], title: nombre.replace('.pdf', ''), text: texto }); toast('📋 El mensaje quedó copiado. En el chat de WhatsApp mantén presionado y toca «Pegar».', 7000); }
+        catch (e) { if (e.name !== 'AbortError') throw e; }
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        toast(compartir ? 'El PDF se descargó. Envíalo desde WhatsApp › Adjuntar › Documento.' : '✓ PDF descargado', 5000);
+      }
+    } catch (e) { toast('⚠ ' + (e.message || 'No se pudo generar el PDF'), 5000); }
+    finally { b1.disabled = b2.disabled = false; b1.textContent = t0; }
+  }
+
+  /* ---------- Copiar y PDF de resumen ---------- */
+  $('pcopiar').onclick = () => {
+    if (!PD) return;
+    const { filas, actual } = pDatos();
+    const L = filas.filter(f => actual ? f.semana < PD.meta : f.n < f.meta);
+    if (!L.length) return toast('🎉 Todas las oficinas están al día');
+    let t = '*Puntos de encuentro pendientes · ' + zonaTxt() + '*\n_' + (actual ? 'Semana actual (meta ' + PD.meta + ')' : nomMes(PD.mes)) + '_\n';
+    L.forEach(f => t += '• ' + f.o + ': ' + (actual ? f.semana + ' de ' + PD.meta : f.n + ' de ' + f.meta) + '\n');
+    t += '\nRecuerden registrar cada punto de encuentro en la app de Supervisores.';
+    const ok = () => toast('✓ Lista copiada. Pégala en WhatsApp.');
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok).catch(() => prompt('Copia la lista:', t)); else prompt('Copia la lista:', t);
+  };
+  function textoPdfPe(){
+    const { pts, filas } = pDatos(), meta = filas.reduce((t, f) => t + f.meta, 0), h = filas.reduce((t, f) => t + Math.min(f.n, f.meta), 0);
+    return ['*Puntos de Encuentro · ' + zonaTxt() + '*\nMes: *' + nomMes(PD.mes) + '*',
+      '🤝 Realizados: *' + pts.length + '*\n🎯 Cumplimiento: *' + h + ' de ' + meta + '* (' + (meta ? Math.round(h * 100 / meta) : 0) + '%)\n👥 Asistentes: *' + pts.reduce((t, p) => t + p.n, 0) + '*',
+      'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
+  }
+  function armarPdfPe(incluirTodos){
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = doc.internal.pageSize.getWidth(), M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
+    const { pts, filas, actual, sem } = pDatos();
+    const meta = filas.reduce((t, f) => t + f.meta, 0), hechos = filas.reduce((t, f) => t + Math.min(f.n, f.meta), 0), pc = meta ? Math.round(hechos * 100 / meta) : 0;
+    const ahora = new Date(), hora = ('0'+ahora.getHours()).slice(-2)+':'+('0'+ahora.getMinutes()).slice(-2), col = v => v >= 90 ? VERDE : v >= 60 ? NAR : ROJO;
+    doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
+    try { doc.setFillColor(255,255,255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text('Puntos de Encuentro', M + 23, 12);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.text(zonaTxt() + '   ·   Mes: ' + nomMes(PD.mes) + '   ·   Meta: ' + PD.meta + ' por semana por oficina   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
+    doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
+    const kp = [['Realizados', String(pts.length), AZUL], ['Meta del mes', String(meta), GRIS], ['Cumplimiento', pc + '%', col(pc)], ['Oficinas al día (semana)', actual ? filas.filter(f => f.semana >= PD.meta).length + '/' + filas.length : '—', VERDE], ['Asistentes', String(pts.reduce((t, p) => t + p.n, 0)), AZUL]];
+    const bw = (W - 2*M - 4*3) / 5; let y = 34;
+    kp.forEach((k, i) => { const x = M + i * (bw + 3);
+      doc.setDrawColor(213,219,231); doc.setFillColor(247,249,252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+      doc.setTextColor(...k[2]); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(k[1], x + bw/2, y + 9, { align: 'center' });
+      doc.setTextColor(...GRIS); doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.text(k[0], x + bw/2, y + 14.5, { align: 'center' }); });
+    y += 26;
+    const estilo = { theme: 'grid', margin: { left: M, right: M }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [221,226,236], lineWidth: 0.2, textColor: [26,34,56] },
+                     headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247,249,252] } };
+    const titulo = s => { if (y > 265) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica','bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+    const tabla = (head, body, extra) => { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [head], body }, extra || {})); y = doc.lastAutoTable.finalY + 9; };
+    titulo('Cumplimiento por oficina (' + sem.length + ' semana' + (sem.length > 1 ? 's' : '') + ' en el mes)');
+    tabla(['Región','Oficina'].concat(actual ? ['Esta semana'] : []).concat(['Realizados','Meta','Cumplimiento','Asistentes']),
+      filas.sort((a, b) => (a.r || '').localeCompare(b.r || '') || a.o.localeCompare(b.o)).map(f => [f.r, f.o].concat(actual ? [f.semana + ' de ' + PD.meta] : []).concat([f.n, f.meta, (f.meta ? Math.round(Math.min(f.n, f.meta) * 100 / f.meta) : 0) + '%', f.asis])),
+      { columnStyles: { 2:{halign:'center'}, 3:{halign:'center'}, 4:{halign:'center'}, 5:{halign:'center'}, 6:{halign:'center'} },
+        didParseCell: d => { const ic = actual ? 5 : 4; if (d.section === 'body' && d.column.index === ic) { d.cell.styles.textColor = col(parseInt(d.cell.raw) || 0); d.cell.styles.fontStyle = 'bold'; } } });
+    titulo('Puntos de encuentro realizados (' + pts.length + ')');
+    if (pts.length) tabla(['Fecha','Oficina','Supervisor','Tema','Asist.'].concat(incluirTodos ? ['Lugar','Observaciones'] : []),
+      pts.slice().sort((a, b) => a.f.localeCompare(b.f)).map(p => [fechaBonita(p.f), p.o, p.sup, p.tema, p.n].concat(incluirTodos ? [p.lugar, p.obs] : [])),
+      { columnStyles: { 4:{halign:'center'} }, styles: Object.assign({}, estilo.styles, { fontSize: incluirTodos ? 7.5 : 8.5 }) });
+    else { doc.setTextColor(...GRIS); doc.setFontSize(10); doc.text('No hay puntos de encuentro registrados.', M, y + 3); y += 11; }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica','normal');
+      doc.text('COMSEGSA Lecturas · App de Supervisores · Puntos de Encuentro', M, 290); doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' }); }
+    const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+    return { blob: doc.output('blob'), nombre: 'Puntos_de_Encuentro_' + limpio(zonaTxt()) + '_' + PD.mes + '.pdf' };
+  }
+  $('pbtnPdf').onclick = () => $('btnPdf').onclick();
 
   /* ---------- Inicio ---------- */
   if (PIN) { $('pinBox').classList.add('oculto'); entrar(PIN, true); }
