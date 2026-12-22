@@ -100,8 +100,8 @@
   #instalar{display:none;background:#fff;border:2px solid var(--azul2);border-radius:12px;padding:12px;margin-bottom:12px;align-items:center;gap:10px}
   #instalar img{width:40px;height:40px;border-radius:8px}#instalar div{flex:1;font-size:13.5px}
   #instalar button{background:var(--azul);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:800;font-family:inherit}
-  .modos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-radius:14px;padding:5px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .modos button{border:0;background:none;border-radius:10px;padding:10px 4px;font-size:12.5px;line-height:1.2;font-weight:800;color:var(--t2);font-family:inherit}
+  .modos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border-radius:14px;padding:5px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .modos button{border:0;background:none;border-radius:10px;padding:10px 3px;font-size:11.5px;line-height:1.2;font-weight:800;color:var(--t2);font-family:inherit}
   .modos button.on{background:var(--azul);color:#fff}
   .cal{display:grid;grid-template-columns:repeat(7,1fr) 1.15fr;gap:4px}
   .cal .ch{font-size:11px;font-weight:800;color:var(--t2);text-align:center;padding:2px 0}
@@ -119,9 +119,28 @@
   .cal7{grid-template-columns:repeat(7,1fr)}
   .cal .cd span.rj{background:#E60000}.cal .cd span.gr2{background:#A0A8BA}
   .cal .cd.vac2{cursor:default;color:#C0C6D4}
+  .tbadge{display:inline-block;vertical-align:1px;margin-left:3px;background:var(--rojo);color:#fff;border-radius:10px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 5px}
+  .avisoRojo{background:#E60000;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(230,0,0,.3)}
+  .cumple{background:linear-gradient(135deg,#001F6E,#0B2F8F);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .cumpleFila{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0 0}
+  .cumpleFila small{opacity:.8}.cumpleFila a{background:#1FA855;color:#fff;text-decoration:none;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12.5px;white-space:nowrap}
+  #joMapa{height:430px;border-radius:12px;overflow:hidden;background:#E6E8EE}
   .leyenda{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:var(--t2)}
   .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
   .oculto{display:none!important}
+  .seg3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:4px;background:#E9EDF5;border-radius:12px;padding:4px;margin-bottom:10px}
+  .seg3 button{border:0;background:transparent;border-radius:9px;padding:9px 4px;font:inherit;font-size:12.5px;font-weight:800;color:var(--t2);cursor:pointer}
+  .seg3 button.on{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(0,31,110,.18)}
+  .regDet{margin:-4px 0 8px 10px;border-left:3px solid var(--azul2);padding-left:8px}
+  .jfotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:6px}
+  .jfotos small{display:block;color:var(--t2);font-weight:700;font-size:11.5px;margin-bottom:3px}
+  .jfotos img{width:100%;border-radius:10px;display:block}
+  .rCam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:52vh;margin:0 auto}
+  .rCam video{width:100%;height:100%;object-fit:cover;display:block}.rCam video.esp{transform:scaleX(-1)}
+  .rGuia{position:absolute;left:22%;right:22%;top:14%;bottom:20%;border:3px dashed rgba(255,255,255,.8);border-radius:50%;pointer-events:none}
+  .rMinis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .rMinis div{position:relative}.rMinis img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+  .rMinis button{position:absolute;top:4px;right:4px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:26px;height:26px;font-weight:800}
 </style>
 </head>
 <body>
@@ -142,7 +161,7 @@
 
   <div id="app" class="oculto">
     <div id="instalar"><img src="icon-192.png" alt=""><div><b>Instala la app</b><br>Tendrás el control diario en tu pantalla de inicio.</div><button type="button" id="btnInstalar">Instalar</button></div>
-    <div class="modos"><button type="button" id="mDia" class="on">🏍️ Check List y ASST</button><button type="button" id="mForm">🎓 Formaciones</button><button type="button" id="mErr">📲 Errores de lectura</button><button type="button" id="mAp">☀️ Autoproductores</button><button type="button" id="mPe">🤝 Puntos de encuentro</button><button type="button" id="mMo">🛞 Revisión de motos</button></div>
+    <div class="modos"><button type="button" id="mDia" class="on">🏍️ Check List y ASST</button><button type="button" id="mForm">🎓 Formaciones</button><button type="button" id="mErr">📲 Errores de lectura</button><button type="button" id="mAp">☀️ Autoproductores</button><button type="button" id="mPe">🤝 Puntos de encuentro</button><button type="button" id="mMo">🛞 Revisión de motos</button><button type="button" id="mSg">🧪 Alcohol y caminatas</button><button type="button" id="mJo" style="position:relative">⏱️ Jornada<span class="tbadge oculto" id="joBadge"></span></button></div>
 
     <div class="card">
       <div class="fila">
@@ -157,12 +176,16 @@
         <div id="wrapAp" class="oculto"><label class="lb" for="aMes">Mes</label><input id="aMes" type="month"></div>
         <div id="wrapPe" class="oculto"><label class="lb" for="pMes">Mes</label><input id="pMes" type="month"></div>
         <div id="wrapMo" class="oculto"><label class="lb" for="moMes">Mes</label><input id="moMes" type="month"></div>
+        <div id="wrapSg" class="oculto"><label class="lb" for="sMes">Mes</label><input id="sMes" type="month"></div>
+        <div id="wrapJo" class="oculto"><label class="lb" for="joFecha">Fecha</label><input id="joFecha" type="date"></div>
         <button class="btn" id="btnAct" type="button">🔄 Actualizar</button>
       </div>
       <div class="act" id="actInfo"></div>
     </div>
 
     <div id="modoDia">
+    <div class="avisoRojo oculto" id="diaJoAlerta"></div>
+    <div class="cumple oculto" id="diaCumple"></div>
     <div class="kpis">
       <div class="kpi ok" data-f="completos"><b id="kOk">–</b><span>Completos</span></div>
       <div class="kpi ck" data-f="faltaCk"><b id="kCk">–</b><span>Falta Check List</span></div>
@@ -289,6 +312,78 @@
       <div class="lst" id="plista"><div class="vacio">Cargando…</div></div>
     </div>
 
+    <div id="modoSg" class="oculto">
+      <div class="seg3" id="stipo"><button type="button" data-t="ambos">🧪🚶 Ambos</button><button type="button" data-t="alc">🧪 Pruebas de alcohol</button><button type="button" data-t="cam">🚶 Caminatas</button></div>
+      <div class="avisoRojo oculto" id="sAlerta"></div>
+      <div class="kpis">
+        <div class="kpi ok" data-f="sinA"><b id="skA">–</b><span>Con prueba de alcohol</span></div>
+        <div class="kpi" data-f="sinC"><b id="skC" style="color:var(--azul2)">–</b><span>Con caminata</span></div>
+        <div class="kpi ck" data-f="lec"><b id="skSin">–</b><span id="skSinT">Les falta alguna</span></div>
+        <div class="kpi al" data-f="alertas"><b id="skAl">–</b><span id="skAlT">Positivas y hallazgos</span></div>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <div class="pct"><span id="spctTxt">Lectores con prueba de alcohol y caminata</span><span id="spctNum">–</span></div>
+        <div class="barra"><i id="spctBar"></i></div>
+      </div>
+      <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 8px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em" id="sCalT">📅 Calendario de pruebas y caminatas</h2><div id="sCal"></div></div>
+      <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 4px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em" id="sHoraT">🕒 Pruebas y caminatas por hora del día</h2><div id="sHora"></div></div>
+      <div class="chips" id="schips">
+        <button type="button" data-f="sinA" class="on">🧪 Sin prueba de alcohol</button>
+        <button type="button" data-f="sinC">🚶 Sin caminata</button>
+        <button type="button" data-f="alertas">🚨 Positivas y hallazgos</button>
+        <button type="button" data-f="lec">Por lector</button>
+        <button type="button" data-f="of">Por oficina</button>
+        <button type="button" data-f="sup">Por supervisor</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
+        <input id="sbuscar" placeholder="🔎 Lector, código, oficina o supervisor" autocomplete="off">
+        <button class="btn sec" id="sbtnPdf" type="button">📄 PDF</button>
+      </div>
+      <div class="lst" id="slista"><div class="vacio">Cargando…</div></div>
+    </div>
+
+    <div id="modoJo" class="oculto">
+      <div class="avisoRojo oculto" id="joAlerta"></div>
+      <div class="kpis">
+        <div class="kpi ok" data-f="ok"><b id="jkIni">–</b><span>Iniciaron</span></div>
+        <div class="kpi" data-f="abierta"><b id="jkFin" style="color:var(--azul2)">–</b><span>Finalizaron</span></div>
+        <div class="kpi ck" data-f="sin"><b id="jkSin">–</b><span>Sin marcar</span></div>
+        <div class="kpi al" data-f="alertas"><b id="jkAl">–</b><span>Con alerta</span></div>
+      </div>
+      <div class="card" style="padding:12px 14px">
+        <div class="pct"><span id="jpctTxt">Jornadas completas</span><span id="jpctNum">–</span></div>
+        <div class="barra"><i id="jpctBar"></i></div>
+      </div>
+      <div class="card" style="padding:12px 10px"><h2 style="margin:0 0 8px;font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em">📅 Calendario de jornadas</h2><div id="joCal"></div></div>
+      <div class="chips" id="jochips">
+        <button type="button" data-f="sin" class="on">⏳ Sin marcar</button>
+        <button type="button" data-f="abierta">▶️ Sin fin</button>
+        <button type="button" data-f="ok">✅ Marcaron</button>
+        <button type="button" data-f="alertas">🚨 Alertas</button>
+        <button type="button" data-f="of">Por oficina</button>
+        <button type="button" data-f="mapa">🗺️ Mapa</button>
+        <button type="button" data-f="ros">👤 Rostros</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
+        <input id="jobuscar" placeholder="🔎 Lector, código, oficina o itinerario" autocomplete="off">
+        <button class="btn sec" id="jobtnPdf" type="button">📄 PDF</button>
+      </div>
+      <div class="lst" id="jolista"><div class="vacio">Cargando…</div></div>
+      <div id="joMapaBox" class="oculto">
+        <div class="card" style="padding:10px 12px;margin-bottom:8px">
+          <div id="joCapas" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700">
+            <label><input type="checkbox" data-k="jor" checked> ⏱️ Jornada</label>
+            <label><input type="checkbox" data-k="pe"> 🤝 Puntos de encuentro</label>
+            <label><input type="checkbox" data-k="mo"> 🛞 Revisión de motos</label>
+            <label style="margin-left:auto"><input type="checkbox" id="joMes"> Todo el mes</label>
+          </div>
+        </div>
+        <div id="joMapa"></div>
+        <div class="leyenda"><span><i style="background:#1E9E55;border-radius:50%"></i>Inicio</span><span><i style="background:#001F6E;border-radius:50%"></i>Fin</span><span><i style="background:#E60000;border-radius:50%"></i>Sin rostro</span><span><i style="background:#D97A00;border-radius:50%"></i>Otra alerta</span><span><i style="background:#7C3AED;border-radius:50%"></i>Punto de encuentro</span><span><i style="background:#0E7490;border-radius:50%"></i>Revisión de moto</span></div>
+        <p id="joMapaInfo" style="font-size:12px;color:var(--t2);margin:6px 2px"></p>
+      </div>
+    </div>
+
     <div id="modoMo" class="oculto">
       <button class="btn rojo" id="moNuevo" type="button" style="width:100%;padding:15px;font-size:16px;margin-bottom:12px">➕ Nueva revisión de motocicleta</button>
       <div class="kpis">
@@ -350,7 +445,7 @@
     api('entrar', [pin]).then(r => {
       PIN = pin; LS.set('sup_pin', pin); EST = r.estructura; $('toast').style.display = 'none';
       $('pinBox').classList.add('oculto'); $('app').classList.remove('oculto'); $('salir').classList.remove('oculto');
-      armarFiltros(); prepErr(); prepAp(); prepPe(); prepMo(); cargar(false); ponModo(MODO);
+      armarFiltros(); prepErr(); prepAp(); prepPe(); prepMo(); prepJo(); prepSg(); cargar(false); cargarJo(false, true); ponModo(MODO);
     }).catch(e => { if (!silencioso) toast('⚠ '+e.message); $('pinBox').classList.remove('oculto'); })
       .finally(() => $('entrar').disabled = false);
   }
@@ -370,10 +465,10 @@
     const r = $('fReg').value, ofs = r ? EST[r] : Object.keys(EST).flatMap(k => EST[k]);
     $('fOf').innerHTML = '<option value="">Todas</option>' + ofs.map(o => '<option>'+esc(o)+'</option>').join('');
   }
-  $('fReg').onchange = () => { llenarOficinas(); LS.set('sup_reg', $('fReg').value); LS.set('sup_of', ''); pintar(); pintarForm(); pintarErr(); pintarAp(); pintarPe(); pintarMo(); };
-  $('fOf').onchange = () => { LS.set('sup_of', $('fOf').value); pintar(); pintarForm(); pintarErr(); pintarAp(); pintarPe(); pintarMo(); };
+  $('fReg').onchange = () => { llenarOficinas(); LS.set('sup_reg', $('fReg').value); LS.set('sup_of', ''); pintar(); pintarForm(); pintarErr(); pintarAp(); pintarPe(); pintarMo(); pintarJo(); pintarSg(); };
+  $('fOf').onchange = () => { LS.set('sup_of', $('fOf').value); pintar(); pintarForm(); pintarErr(); pintarAp(); pintarPe(); pintarMo(); pintarJo(); pintarSg(); };
   $('fFecha').onchange = () => cargar(false);
-  $('btnAct').onclick = () => ({ form: cargarForm, err: cargarErr, ap: cargarAp, pe: cargarPe, mo: cargarMo }[MODO] || cargar)(true);
+  $('btnAct').onclick = () => ({ form: cargarForm, err: cargarErr, ap: cargarAp, pe: cargarPe, mo: cargarMo, jo: cargarJo, sg: cargarSg }[MODO] || cargar)(true);
   $('buscar').addEventListener('input', pintar);
   document.querySelectorAll('#chips button').forEach(b => b.onclick = () => ponFiltro(b.dataset.f));
   document.querySelectorAll('#modoDia .kpi').forEach(k => k.onclick = () => ponFiltro(k.dataset.f));
@@ -413,6 +508,7 @@
 
   function pintar(){
     if (!DATOS) return;
+    pintarCumple();
     const vis = visibles(), enLista = vis.filter(l => !l.fuera);
     const E = new Map(vis.map(l => [l, estado(l)]));
     const nOk = enLista.filter(l => E.get(l).completo).length;
@@ -543,7 +639,9 @@
       err: [ED, () => ED.per.txt, 'de Errores de lectura', 'Incluir el detalle de cada reporte (datos ingresados y enlace a la foto)', armarPdfErr, textoPdfErr],
       ap: [AD, () => nomMes(AD.mes), 'de Autoproductores', 'Incluir el detalle de suministros (NIS y medidor) sin fotos', armarPdfAp, textoPdfAp],
       pe: [PD, () => nomMes(PD.mes), 'de Puntos de Encuentro', 'Incluir lugar y observaciones de cada punto', armarPdfPe, textoPdfPe],
-      mo: [MD, () => nomMes(MD.mes), 'de Revisión de Motos', 'Incluir la lista de lectores sin revisión en el mes', armarPdfMo, textoPdfMo]
+      mo: [MD, () => nomMes(MD.mes), 'de Revisión de Motos', 'Incluir la lista de lectores sin revisión en el mes', armarPdfMo, textoPdfMo],
+      sg: [SD, () => nomMes(SD.mes), 'de Alcohol y Caminatas', 'Incluir las listas de lectores sin prueba de alcohol y sin caminata', armarPdfSg, textoPdfSg],
+      jo: [JD, () => fechaBonita(JDIA || JD.hoy), 'de Jornada de Labores', 'Incluir la lista de lectores sin marca de inicio', armarPdfJo, textoPdfJo]
     })[m];
   }
   $('btnPdf').onclick = () => {
@@ -699,9 +797,9 @@
   let MODO = LS.get('sup_modo', 'dia'), FD = null, FFILTRO = 'pendientes';
 
   /* Segunda línea del encabezado según la pestaña (si se agrega otra pestaña, poner aquí su texto) */
-  const SUBTITULOS = { dia: 'Check List y ASST del día', form: 'Seguimiento de Formaciones', err: 'Reportes de Error de Lectura', ap: 'Ingreso de Fotos de Autoproductores', pe: 'Puntos de Encuentro', mo: 'Revisión de Motocicletas' };
+  const SUBTITULOS = { dia: 'Check List y ASST del día', form: 'Seguimiento de Formaciones', err: 'Reportes de Error de Lectura', ap: 'Ingreso de Fotos de Autoproductores', pe: 'Puntos de Encuentro', mo: 'Revisión de Motocicletas', jo: 'Jornada de Labores', sg: 'Pruebas de Alcohol y Caminatas' };
   /* Cada pestaña: [botón, sección, filtro propio] */
-  const PESTANAS = { dia: ['mDia','modoDia','wrapFecha'], form: ['mForm','modoForm','wrapFSel'], err: ['mErr','modoErr','wrapErr'], ap: ['mAp','modoAp','wrapAp'], pe: ['mPe','modoPe','wrapPe'], mo: ['mMo','modoMo','wrapMo'] };
+  const PESTANAS = { dia: ['mDia','modoDia','wrapFecha'], form: ['mForm','modoForm','wrapFSel'], err: ['mErr','modoErr','wrapErr'], ap: ['mAp','modoAp','wrapAp'], pe: ['mPe','modoPe','wrapPe'], mo: ['mMo','modoMo','wrapMo'], jo: ['mJo','modoJo','wrapJo'], sg: ['mSg','modoSg','wrapSg'] };
   function ponModo(m){
     if (!PESTANAS[m]) m = 'dia';
     MODO = m; LS.set('sup_modo', m);
@@ -713,6 +811,8 @@
     else if (m === 'ap') { if (!AD) cargarAp(false); else { pintarAp(); infoAp(); } }
     else if (m === 'pe') { if (!PD) cargarPe(false); else { pintarPe(); infoPe(); } }
     else if (m === 'mo') { if (!MD) cargarMo(false); else { pintarMo(); infoMo(); } }
+    else if (m === 'sg') { if (!SD) cargarSg(false); else { pintarSg(); infoSg(); } }
+    else if (m === 'jo') { if (!JD || JD.mes !== (JDIA || hoyISO()).slice(0, 7)) cargarJo(false); else { pintarJo(); infoJo(); } }
     else if (DATOS) $('actInfo').textContent = (DATOS.hoy ? 'Hoy' : fechaBonita(DATOS.fecha)) + ' · actualizado a las ' + DATOS.hora;
   }
   $('mDia').onclick = () => ponModo('dia');
@@ -721,6 +821,8 @@
   $('mAp').onclick = () => ponModo('ap');
   $('mPe').onclick = () => ponModo('pe');
   $('mMo').onclick = () => ponModo('mo');
+  $('mJo').onclick = () => ponModo('jo');
+  $('mSg').onclick = () => ponModo('sg');
   function infoForm(){ if (FD && MODO === 'form') $('actInfo').textContent = 'Formaciones · actualizado a las ' + FD.hora; }
 
   function cargarForm(forzar){
@@ -1745,6 +1847,797 @@
   }
   $('abtnPdf').onclick = () => $('btnPdf').onclick();
 
+
+
+
+  /* =========================================================
+     PRUEBAS DE ALCOHOL Y CAMINATAS DE SEGURIDAD (seguimiento mensual por lector)
+     ========================================================= */
+  const PREF_JOT = 'https://www.jotform.com/uploads/oproyectoscomsegsa/';
+  let SD = null, SFILTRO = 'sinA', SDIA = '', STIPO = LS.get('sup_stipo', 'ambos');
+  const C_ALC = '#257de0', C_CAM = '#f47230';   // colores de la serie: pruebas de alcohol · caminatas
+  const urlEv = u => /^https?:/.test(u) ? u : PREF_JOT + u;
+  const esPos = a => /POSITIV/i.test(a.res);
+  const hallazgoCam = c => c.susp || c.epp;
+  function prepSg(){ $('sMes').max = mesActual(); if (!$('sMes').value) $('sMes').value = mesActual(); }
+  $('sMes').onchange = () => { SDIA = ''; cargarSg(false); };
+  function infoSg(){ if (SD && MODO === 'sg') $('actInfo').textContent = 'Alcohol y caminatas · ' + nomMes(SD.mes) + ' · actualizado a las ' + SD.hora; }
+  function cargarSg(forzar){
+    const ym = $('sMes').value || mesActual();
+    $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
+    return api('seguridad', [PIN, ym]).then(d => { SD = d; infoSg(); pintarSg(); if (forzar) toast('✓ Alcohol y caminatas actualizado'); })
+      .catch(e => { $('slista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + (/Acción no válida/.test(e.message) ? '<br><small>Falta publicar la nueva versión del Apps Script de Supervisores.</small>' : '') + '</div>'; toast('⚠ ' + e.message, 6000); })
+      .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
+  }
+  /* Lectores del filtro con sus pruebas y caminatas del mes. Los registros de personas que no están activas en LECTORES van aparte (F) */
+  function sgDatos(){
+    const r = $('fReg').value, o = $('fOf').value, ok = x => (!r || x.r === r) && (!o || x.o === o);
+    const M = {}; SD.lectores.filter(ok).forEach(l => M[l.c] = { l, a: [], c: [] });
+    const fuera = {};
+    const poner = (x, k) => {
+      let e = M[x.c];
+      if (!e) { if (!ok(x)) return; const kk = x.c || x.n; e = fuera[kk] = fuera[kk] || { l: { c: x.c, n: x.n, o: x.o || '—', r: x.r, fuera: true }, a: [], c: [] }; }
+      e[k].push(x);
+    };
+    const vA = STIPO !== 'cam', vC = STIPO !== 'alc';
+    if (vA) SD.alc.forEach(x => poner(x, 'a')); if (vC) SD.cam.forEach(x => poner(x, 'c'));
+    const L = Object.values(M), F = Object.values(fuera);
+    const alc = vA ? SD.alc.filter(ok) : [], cam = vC ? SD.cam.filter(ok) : [];
+    return { L, F, alc, cam, conA: L.filter(e => e.a.length).length, conC: L.filter(e => e.c.length).length, ambas: L.filter(e => (!vA || e.a.length) && (!vC || e.c.length)).length, vA, vC,
+             pos: alc.filter(esPos), hal: cam.filter(hallazgoCam) };
+  }
+  document.querySelectorAll('#schips button').forEach(b => b.onclick = () => ponSFiltro(b.dataset.f));
+  document.querySelectorAll('#modoSg .kpi').forEach(k => k.onclick = () => ponSFiltro(k.dataset.f));
+  $('sbuscar').addEventListener('input', () => pintarSg());
+  document.querySelectorAll('#stipo button').forEach(b => b.onclick = () => { STIPO = b.dataset.t; LS.set('sup_stipo', STIPO); if ((STIPO === 'alc' && SFILTRO === 'sinC') || (STIPO === 'cam' && SFILTRO === 'sinA')) SFILTRO = STIPO === 'alc' ? 'sinA' : 'sinC'; ponSFiltro(SFILTRO); });
+  // Días desde la última prueba / caminata (todo el historial)
+  const diasEntre = (f, hoy) => Math.round((new Date(hoy + 'T12:00') - new Date(f + 'T12:00')) / 864e5);
+  const hace = f => { if (!f) return 'nunca'; const d = diasEntre(f, SD.hoy); return d <= 0 ? 'hoy' : d === 1 ? 'hace 1 día' : 'hace ' + d + ' días'; };
+  const ultH = (c, i) => SD.ult && SD.ult[c] ? SD.ult[c][i] : '';
+  $('sbtnPdf').onclick = () => $('btnPdf').onclick();
+  function ponSFiltro(f){
+    SFILTRO = f; if (f !== 'dia') SDIA = '';
+    document.querySelectorAll('#schips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    document.querySelectorAll('#modoSg .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === f));
+    pintarSg();
+  }
+  const ultimo = lista => lista.length ? lista.slice().sort((a, b) => (b.f + (b.h || '')).localeCompare(a.f + (a.h || '')))[0] : null;
+
+  function pintarSg(){
+    if (!SD) return;
+    document.querySelectorAll('#stipo button').forEach(b => b.classList.toggle('on', b.dataset.t === STIPO));
+    const D = sgDatos(), N = D.L.length;
+    if ((!D.vA && SFILTRO === 'sinA') || (!D.vC && SFILTRO === 'sinC')) { SFILTRO = D.vA ? 'sinA' : 'sinC'; document.querySelectorAll('#schips button').forEach(b => b.classList.toggle('on', b.dataset.f === SFILTRO)); document.querySelectorAll('#modoSg .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === SFILTRO)); }
+    document.querySelectorAll('#modoSg [data-f="sinA"]').forEach(el => el.classList.toggle('oculto', !D.vA));
+    document.querySelectorAll('#modoSg [data-f="sinC"]').forEach(el => el.classList.toggle('oculto', !D.vC));
+    $('modoSg').querySelector('.kpis').style.gridTemplateColumns = D.vA && D.vC ? '' : 'repeat(3,1fr)';
+    $('skSinT').textContent = D.vA && D.vC ? 'Les falta alguna' : D.vA ? 'Sin prueba de alcohol' : 'Sin caminata';
+    $('skAlT').textContent = D.vA && D.vC ? 'Positivas y hallazgos' : D.vA ? 'Pruebas positivas' : 'Caminatas con hallazgos';
+    $('sCalT').textContent = '📅 Calendario de ' + (D.vA && D.vC ? 'pruebas y caminatas' : D.vA ? 'pruebas de alcohol' : 'caminatas');
+    $('skA').textContent = D.conA + '/' + N; $('skC').textContent = D.conC + '/' + N;
+    $('skSin').textContent = D.L.filter(e => (D.vA && !e.a.length) || (D.vC && !e.c.length)).length; $('skAl').textContent = D.pos.length + D.hal.length;
+    const pc = N ? Math.round(D.ambas * 100 / N) : 0;
+    $('spctTxt').textContent = D.vA && D.vC ? 'Lectores con prueba de alcohol y caminata' : D.vA ? 'Lectores con prueba de alcohol' : 'Lectores con caminata'; $('spctNum').textContent = D.ambas + '/' + N + ' · ' + pc + '%';
+    $('spctBar').style.width = pc + '%'; $('spctBar').style.background = pc >= 90 ? 'var(--verde)' : pc >= 60 ? 'var(--nar)' : 'var(--rojo)';
+    $('sAlerta').classList.toggle('oculto', !D.pos.length);
+    if (D.pos.length) $('sAlerta').innerHTML = '🚨 <b>' + D.pos.length + ' prueba' + (D.pos.length > 1 ? 's' : '') + ' de alcohol POSITIVA' + (D.pos.length > 1 ? 'S' : '') + '</b> en ' + esc(nomMes(SD.mes)) + '. Toca para ver.';
+    pintarCalSg(D); pintarHoraSg(D);
+    const q = normN($('sbuscar').value), busca = e => !q || normN(e.l.n + ' ' + e.l.c + ' ' + e.l.o).includes(q);
+    let h = '';
+    if (SFILTRO === 'dia') SFILTRO = 'sinA';
+    if (SFILTRO === 'sinA' || SFILTRO === 'sinC' || SFILTRO === 'lec') {
+      const k = SFILTRO === 'sinA' ? 'a' : 'c', ki = k === 'a' ? 0 : 1;
+      let V = (SFILTRO === 'lec' ? D.L.concat(D.F) : D.L.filter(e => !e[k].length)).filter(busca);
+      if (!V.length) { $('slista').innerHTML = '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : SFILTRO === 'lec' ? 'Sin lectores en este filtro' : '🎉 Todos tienen ' + (k === 'a' ? 'prueba de alcohol' : 'caminata') + ' en ' + esc(nomMes(SD.mes))) + '</div>'; return; }
+      // Sin prueba / sin caminata: primero los que llevan más tiempo sin una (o nunca)
+      V.sort((a, b) => (a.l.fuera ? 1 : 0) - (b.l.fuera ? 1 : 0) || a.l.o.localeCompare(b.l.o) || (SFILTRO !== 'lec' ? (ultH(a.l.c, ki) || '0').localeCompare(ultH(b.l.c, ki) || '0') : 0) || a.l.n.localeCompare(b.l.n));
+      let g = null;
+      V.forEach(e => {
+        const gr = e.l.fuera ? 'No activos en LECTORES' : e.l.o;
+        if (gr !== g) { g = gr; h += '<div class="grp">' + esc(gr) + ' · ' + V.filter(x => (x.l.fuera ? 'No activos en LECTORES' : x.l.o) === gr).length + '</div>'; }
+        const pos = e.a.some(esPos), ok2 = e.a.length && e.c.length;
+        const uA = ultimo(e.a), uC = ultimo(e.c);
+        h += '<div class="it" data-k="' + esc(e.l.c || e.l.n) + '"><div class="av ' + (pos ? 'r' : ok2 ? 'v' : e.a.length || e.c.length ? 'n' : 'r') + '">' + (pos ? '🚨' : esc(iniciales(e.l.n))) + '</div><div class="tx"><b>' + esc(e.l.n) + '</b><small>' + (e.l.c ? 'Código ' + esc(e.l.c) : 'Sin código') + (e.l.fuera ? ' · ' + esc(e.l.o) : '') + '</small><div class="bd">' +
+             (!D.vA ? '' : e.a.length ? '<span class="b ' + (pos ? 'no' : 'si') + '">🧪 ' + e.a.length + ' · últ. ' + esc(fechaBonita(uA.f).slice(0, 5)) + (pos ? ' · POSITIVA' : '') + '</span>' : '<span class="b no">🧪 Sin prueba · última ' + esc(hace(ultH(e.l.c, 0))) + '</span>') +
+             (!D.vC ? '' : e.c.length ? '<span class="b ' + (e.c.some(hallazgoCam) ? 'al' : 'si') + '">🚶 ' + e.c.length + ' · últ. ' + esc(fechaBonita(uC.f).slice(0, 5)) + '</span>' : '<span class="b no">🚶 Sin caminata · última ' + esc(hace(ultH(e.l.c, 1))) + '</span>') + '</div></div></div>';
+      });
+      $('slista').innerHTML = h;
+      const T = V; $('slista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleSg(T.find(e => (e.l.c || e.l.n) === el.dataset.k)));
+      return;
+    }
+    if (SFILTRO === 'alertas') {
+      let A = D.pos, C = D.hal;
+      A = A.filter(x => !q || normN(x.n + ' ' + x.c + ' ' + x.o + ' ' + x.aud).includes(q)); C = C.filter(x => !q || normN(x.n + ' ' + x.c + ' ' + x.o + ' ' + x.sup).includes(q));
+      if (A.length) h += '<div class="grp">🧪 Pruebas de alcohol' + (SFILTRO === 'alertas' ? ' POSITIVAS' : '') + ' · ' + A.length + '</div>' + A.map(x => itemAlc(x)).join('');
+      if (C.length) h += '<div class="grp">🚶 Caminatas' + (SFILTRO === 'alertas' ? ' con suspensión o EPP por reponer' : '') + ' · ' + C.length + '</div>' + C.map(x => itemCam(x)).join('');
+      if (!A.length && !C.length) h += '<div class="vacio">🎉 Sin ' + (D.vA && D.vC ? 'pruebas positivas ni hallazgos en caminatas' : D.vA ? 'pruebas positivas' : 'hallazgos en caminatas') + '</div>';
+      $('slista').innerHTML = h;
+      enlazarRegs($('slista'));
+      return;
+    }
+    if (SFILTRO === 'of') {
+      const ofs = {};
+      D.L.forEach(e => { const x = ofs[e.l.o] || (ofs[e.l.o] = { o: e.l.o, r: e.l.r, t: 0, a: 0, c: 0, p: 0 }); x.t++; if (e.a.length) x.a++; if (e.c.length) x.c++; if (e.a.some(esPos)) x.p++; });
+      let g = null;
+      Object.values(ofs).sort((a, b) => (a.r || '').localeCompare(b.r || '') || (a.a + a.c) / a.t - (b.a + b.c) / b.t).forEach(x => {
+        if (x.r !== g) { g = x.r; h += '<div class="grp">' + esc(x.r || '') + '</div>'; }
+        const p = Math.round((D.vA && D.vC ? (x.a + x.c) * 50 : (D.vA ? x.a : x.c) * 100) / x.t);
+        h += '<div class="it" data-o="' + esc(x.o) + '"><div class="av ' + (p >= 90 ? 'v' : p >= 60 ? 'n' : 'r') + '" style="font-size:12px">' + p + '%</div><div class="tx"><b>' + esc(x.o) + '</b><small>' + x.t + ' lectores</small><div class="bd">' +
+             (D.vA ? '<span class="b ' + (x.a === x.t ? 'si' : 'no') + '">🧪 ' + x.a + '/' + x.t + '</span>' : '') + (D.vC ? '<span class="b ' + (x.c === x.t ? 'si' : 'no') + '">🚶 ' + x.c + '/' + x.t + '</span>' : '') + (x.p ? '<span class="b no">🚨 ' + x.p + ' positiva' + (x.p > 1 ? 's' : '') + '</span>' : '') + '</div></div></div>';
+      });
+      $('slista').innerHTML = h || '<div class="vacio">Sin lectores en este filtro</div>';
+      $('slista').querySelectorAll('.it').forEach(el => el.onclick = () => { $('fOf').value = el.dataset.o; LS.set('sup_of', el.dataset.o); $('fOf').onchange(); ponSFiltro('sinA'); });
+      return;
+    }
+    if (SFILTRO === 'sup') {   // Quién las realizó
+      const S = {};
+      D.alc.forEach(x => { const s = S[x.aud] || (S[x.aud] = { n: x.aud, a: 0, c: 0, ofs: new Set() }); s.a++; s.ofs.add(x.o || x.r); });
+      D.cam.forEach(x => { const s = S[x.sup] || (S[x.sup] = { n: x.sup, a: 0, c: 0, ofs: new Set() }); s.c++; s.ofs.add(x.o || x.r); });
+      const V = Object.values(S).filter(s => !q || normN(s.n).includes(q)).sort((a, b) => (b.a + b.c) - (a.a + a.c));
+      h = V.map((s, i) => '<div class="it"><div class="av ' + (i < 3 ? 'v' : 'n') + '" style="font-size:13px">' + (i + 1) + '</div><div class="tx"><b>' + esc(s.n || 'Sin nombre') + '</b><small>' + esc([...s.ofs].filter(Boolean).join(', ')) + '</small><div class="bd">' + (D.vA ? '<span class="b gr">🧪 ' + s.a + ' pruebas</span>' : '') + (D.vC ? '<span class="b gr">🚶 ' + s.c + ' caminatas</span>' : '') + '</div></div></div>').join('');
+      $('slista').innerHTML = h || '<div class="vacio">Sin registros en ' + esc(nomMes(SD.mes)) + '</div>';
+    }
+  }
+  function itemAlc(x){
+    const pos = esPos(x);
+    return '<div class="it" data-ra="' + esc(x.id) + '"><div class="av ' + (pos ? 'r' : 'v') + '" style="font-size:18px">🧪</div><div class="tx"><b>' + esc(x.n) + '</b><small>' + esc(fechaBonita(x.f)) + ' ' + esc(x.h) + ' · ' + esc(x.o || x.r) + ' · aplicó ' + esc(corto(x.aud)) + '</small><div class="bd">' +
+      '<span class="b ' + (pos ? 'no' : 'si') + '">' + (pos ? '🚨 POSITIVA' : 'Negativa') + (pos && x.val ? ' · ' + esc(x.val) : '') + '</span>' + (x.lug ? '<span class="b gr">' + esc(x.lug) + '</span>' : '') + '</div></div></div>';
+  }
+  function itemCam(x){
+    return '<div class="it" data-rc="' + esc(x.id) + '"><div class="av ' + (x.susp ? 'r' : x.epp ? 'n' : 'v') + '" style="font-size:18px">🚶</div><div class="tx"><b>' + esc(x.n) + '</b><small>' + esc(fechaBonita(x.f)) + (x.hs ? ' ' + esc(x.hs) : '') + ' · ' + esc(x.o || x.r) + ' · ' + esc(corto(x.sup)) + (x.it ? ' · Itin. ' + esc(x.it) : '') + '</small><div class="bd">' +
+      (x.susp ? '<span class="b no">⛔ Se suspendieron labores</span>' : '') + (x.epp ? '<span class="b al">EPP por reponer</span>' : '') + (x.tipo ? '<span class="b gr">' + esc(x.tipo) + '</span>' : '') + (!x.susp && !x.epp ? '<span class="b si">Sin hallazgos</span>' : '') + '</div></div></div>';
+  }
+  function enlazarRegs(cont, enLugar){
+    const abrir = (el, x, t) => {
+      if (!enLugar) return verReg(x, t);
+      const sig = el.nextElementSibling;
+      if (sig && sig.classList.contains('regDet')) { sig.remove(); return; }
+      const D = sgDatos(), e = D.L.concat(D.F).find(z => (x.c && z.l.c === x.c) || (!x.c && z.l.n === x.n));
+      const d = document.createElement('div'); d.className = 'regDet';
+      d.innerHTML = (t === 'a' ? bloqueAlc(x) : bloqueCam(x)) + (e ? '<button type="button" class="btn sec" style="width:100%;margin:0 0 10px;padding:9px">👤 Ver todo el mes de ' + esc(corto(x.n)) + '</button>' : '');
+      el.after(d);
+      if (e) d.querySelector('button').onclick = () => detalleSg(e);
+    };
+    cont.querySelectorAll('[data-ra]').forEach(el => el.onclick = () => abrir(el, SD.alc.find(x => x.id === el.dataset.ra), 'a'));
+    cont.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => abrir(el, SD.cam.find(x => x.id === el.dataset.rc), 'c'));
+  }
+  /* Cuadro con los registros de un día o de una hora (A o C en null = ese tipo no está en el filtro) */
+  function cuadroRegs(tit, sub, A, C){
+    let h = '<h3>' + tit + '</h3><div class="sub">' + sub + '</div>';
+    h += '<div class="kpis" style="grid-template-columns:' + (A && C ? '1fr 1fr 1fr' : '1fr 1fr') + '">' + (A ? '<div class="kpi ok"><b>' + A.length + '</b><span>Pruebas de alcohol</span></div>' : '') +
+      (C ? '<div class="kpi"><b style="color:var(--azul2)">' + C.length + '</b><span>Caminatas</span></div>' : '') +
+      '<div class="kpi al"><b>' + ((A || []).filter(esPos).length + (C || []).filter(hallazgoCam).length) + '</b><span>' + (A && C ? 'Positivas y hallazgos' : A ? 'Positivas' : 'Con hallazgos') + '</span></div></div>';
+    if (A && A.length) h += '<div class="grp">🧪 Pruebas de alcohol · ' + A.length + '</div>' + A.slice().sort((a, b) => (a.h || '').localeCompare(b.h || '')).map(itemAlc).join('');
+    if (C && C.length) h += '<div class="grp">🚶 Caminatas · ' + C.length + '</div>' + C.slice().sort((a, b) => (a.hs || '').localeCompare(b.hs || '')).map(itemCam).join('');
+    if (!(A || []).length && !(C || []).length) h += '<div class="vacio">Sin registros</div>';
+    h += '<p style="font-size:11.5px;color:var(--t2);margin:8px 2px 0">Toca un registro para ver su detalle.</p><button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detHoja').scrollTop = 0; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    enlazarRegs($('detHoja'), true);
+  }
+  const evHtml = ev => ev && ev.length ? '<p><span style="color:var(--t2)">Evidencia:</span> ' + ev.map((u, i) => '<a href="' + esc(urlEv(u)) + '" target="_blank" rel="noopener" style="margin-right:8px">📷 Foto ' + (i + 1) + '</a>').join('') + '</p>' : '';
+  const filaS = (k, v, rojo) => v ? '<p><span style="color:var(--t2)">' + k + ':</span> <b' + (rojo ? ' style="color:#B00000"' : '') + '>' + esc(v) + '</b></p>' : '';
+  function bloqueAlc(x){
+    const pos = esPos(x);
+    return '<div class="sec"' + (pos ? ' style="border-color:#F5B5B5;background:#FFF5F5"' : '') + '><h4>🧪 ' + esc(fechaBonita(x.f)) + ' ' + esc(x.h) + ' · ' + (pos ? '<span style="color:#B00000">POSITIVA</span>' : '<span style="color:#0B6B3D">Negativa</span>') + '</h4>' +
+      filaS('Resultado', x.res + (x.val && x.val !== '0' ? ' (' + x.val + ')' : ''), pos) + filaS('Aplicó', x.aud) + filaS('Lugar', x.lug) + filaS('Proceso', x.proc) + filaS('Comentarios', x.com && x.com !== '0' ? x.com : '') + evHtml(x.ev) + '</div>';
+  }
+  function bloqueCam(x){
+    return '<div class="sec"' + (x.susp ? ' style="border-color:#F5B5B5;background:#FFF5F5"' : '') + '><h4>🚶 ' + esc(fechaBonita(x.f)) + ' · ' + esc(x.tipo || 'Caminata') + '</h4>' +
+      filaS('Supervisor', x.sup) + filaS('Itinerario / ruta', x.it) + filaS('Localidad', x.loc) + filaS('Puesto', x.pu) +
+      filaS('Se suspendieron labores', x.susp ? 'SÍ' + (x.mot ? ' · ' + x.mot : '') : 'NO', x.susp) + filaS('Reposición de EPP', x.epp ? 'SÍ' + (x.dot ? ' · ' + x.dot : '') : 'NO', x.epp) + evHtml(x.ev) + '</div>';
+  }
+  function verReg(x, t){
+    if (!x) return;
+    const D = sgDatos(), e = D.L.concat(D.F).find(z => (x.c && z.l.c === x.c) || (!x.c && z.l.n === x.n));
+    if (e) return detalleSg(e);
+    $('detHoja').innerHTML = '<h3>' + esc(x.n) + '</h3>' + (t === 'a' ? bloqueAlc(x) : bloqueCam(x)) + '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+  }
+  function detalleSg(e){
+    const pos = e.a.some(esPos);
+    let h = '<h3>' + esc(e.l.n) + '</h3><div class="sub">' + (e.l.c ? 'Código ' + esc(e.l.c) + ' · ' : '') + esc(e.l.o) + (e.l.r ? ' · ' + esc(e.l.r) : '') + ' · ' + esc(nomMes(SD.mes)) + (e.l.fuera ? '<br><b style="color:#B00000">No está activo en la lista LECTORES</b>' : '') + '</div>';
+    if (pos) h += '<div class="moniv grande" style="background:#E60000;color:#fff;margin-bottom:10px">🚨 Prueba de alcohol POSITIVA<small>Revisa el detalle y las acciones tomadas.</small></div>';
+    h += '<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi ' + (e.a.length ? (pos ? 'ck' : 'ok') : 'ck') + '"><b>' + e.a.length + '</b><span>Pruebas de alcohol</span></div><div class="kpi ' + (e.c.length ? 'ok' : 'ck') + '"><b>' + e.c.length + '</b><span>Caminatas</span></div></div>';
+    const uA = ultH(e.l.c, 0) || (ultimo(e.a) || {}).f || '', uC = ultH(e.l.c, 1) || (ultimo(e.c) || {}).f || '';
+    const cajaU = (ic, t, f) => { const d = f ? diasEntre(f, SD.hoy) : null, col = d === null || d > 30 ? '#B00000' : d > 15 ? '#8A4B00' : '#0B6B3D';
+      return '<div class="kpi" style="text-align:left;padding:10px 12px"><span style="display:block;margin:0 0 2px">' + ic + ' ' + t + '</span><b style="font-size:19px;color:' + col + '">' + (d === null ? 'Sin registro' : d <= 0 ? 'Hoy' : d === 1 ? 'Hace 1 día' : 'Hace ' + d + ' días') + '</b>' + (f ? '<span style="display:block;margin-top:2px">' + esc(fechaBonita(f)) + '</span>' : '') + '</div>'; };
+    h += '<div class="kpis" style="grid-template-columns:1fr 1fr">' + cajaU('🧪', 'Última prueba de alcohol', uA) + cajaU('🚶', 'Última caminata', uC) + '</div>';
+    h += e.a.length ? e.a.slice().sort((a, b) => (b.f + b.h).localeCompare(a.f + a.h)).map(bloqueAlc).join('') : '<div class="sec"><p style="color:#B00000;font-weight:700;margin:0">🧪 Sin prueba de alcohol en el mes</p></div>';
+    h += e.c.length ? e.c.slice().sort((a, b) => b.f.localeCompare(a.f)).map(bloqueCam).join('') : '<div class="sec"><p style="color:#B00000;font-weight:700;margin:0">🚶 Sin caminata de seguridad en el mes</p></div>';
+    h += '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px">📄 Reporte en PDF del lector</div>' +
+         '<button class="btn" type="button" id="sLecWa" style="width:100%;background:#1FA855;padding:14px">💬 Compartir PDF por WhatsApp</button>' +
+         '<button class="btn sec" type="button" id="sLecDesc" style="width:100%;margin-top:8px">⬇️ Descargar PDF</button>' +
+         '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    $('sLecWa').onclick = () => pdfLecSg(e, true); $('sLecDesc').onclick = () => pdfLecSg(e, false);
+  }
+
+  /* ---------- Calendario ---------- */
+  function pintarCalSg(D){
+    const ym = SD.mes, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate(), ini = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const pa = {}, pc = {}, pp = {};
+    D.alc.forEach(x => { pa[x.f] = (pa[x.f] || 0) + 1; if (esPos(x)) pp[x.f] = (pp[x.f] || 0) + 1; }); D.cam.forEach(x => { pc[x.f] = (pc[x.f] || 0) + 1; if (x.susp) pp[x.f] = (pp[x.f] || 0) + 1; });
+    let h = '<div class="cal cal7"><div class="ch">L</div><div class="ch">M</div><div class="ch">M</div><div class="ch">J</div><div class="ch">V</div><div class="ch">S</div><div class="ch">D</div>';
+    for (let i = 0; i < ini; i++) h += '<div class="cd vac"></div>';
+    for (let d = 1; d <= nd; d++) {
+      const f = ym + '-' + String(d).padStart(2, '0'), dom = (ini + d - 1) % 7 === 6, hay = pa[f] || pc[f];
+      const cls = hay ? 'si' : f > SD.hoy ? 'fut' : dom ? 'dom' : 'vac2';
+      h += '<div class="cd ' + cls + (f === SD.hoy ? ' hoy' : '') + (f === SDIA ? ' sel' : '') + '" data-f="' + f + '"><b>' + d + '</b>' + (pa[f] ? '<span>🧪' + pa[f] + '</span>' : '') + (pc[f] ? '<span>🚶' + pc[f] + '</span>' : '') + (pp[f] ? '<span class="rj">🚨' + pp[f] + '</span>' : '') + '</div>';
+    }
+    h += '</div><p style="font-size:11.5px;color:var(--t2);margin:6px 0 0">🧪 pruebas de alcohol · 🚶 caminatas · <b style="color:#B00000">🚨</b> positivas o labores suspendidas. Toca un día para ver sus registros.</p>';
+    $('sCal').innerHTML = h;
+    $('sCal').querySelectorAll('.cd[data-f]').forEach(el => el.onclick = () => {
+      const f = el.dataset.f; if (!pa[f] && !pc[f]) return toast('Sin registros el ' + fechaBonita(f));
+      const dd = new Date(f + 'T12:00').toLocaleDateString('es-GT', { weekday: 'long' });
+      cuadroRegs('📅 ' + esc(fechaBonita(f)), esc(dd.charAt(0).toUpperCase() + dd.slice(1)) + ' · ' + esc(zonaTxt()), D.vA ? D.alc.filter(x => x.f === f) : null, D.vC ? D.cam.filter(x => x.f === f) : null);
+    });
+  }
+  $('sAlerta').onclick = () => ponSFiltro('alertas');
+
+  /* ---------- Gráfico: registros por hora del día ---------- */
+  const horaDe = x => { const m = String(x || '').match(/^(\d{1,2}):/); return m ? Number(m[1]) : null; };
+  function pintarHoraSg(D){
+    const pa = {}, pc = {};
+    D.alc.forEach(x => { const h = horaDe(x.h); if (h !== null) pa[h] = (pa[h] || 0) + 1; });
+    D.cam.forEach(x => { const h = horaDe(x.hs); if (h !== null) pc[h] = (pc[h] || 0) + 1; });
+    const hs = Object.keys(pa).concat(Object.keys(pc)).map(Number), tot = h => (pa[h] || 0) + (pc[h] || 0);
+    $('sHoraT').textContent = '🕒 ' + (D.vA && D.vC ? 'Pruebas y caminatas' : D.vA ? 'Pruebas de alcohol' : 'Caminatas') + ' por hora del día';
+    if (!hs.length) { $('sHora').innerHTML = '<div class="vacio" style="padding:14px">Sin registros con hora en este filtro</div>'; return; }
+    const h0 = Math.min(5, ...hs), h1 = Math.max(18, ...hs), horas = []; for (let h = h0; h <= h1; h++) horas.push(h);
+    const max = Math.max(1, ...horas.map(tot)), suma = horas.reduce((a, h) => a + tot(h), 0);
+    const pico = horas.reduce((a, h) => tot(h) > tot(a) ? h : a, horas[0]);
+    const CW = 30, BW = 18, H = 140, TOP = 18, BASE = TOP + H, W = Math.max(horas.length * CW + 8, 300), alto = v => v ? Math.max(2, Math.round(v * H / max)) : 0;
+    let g = '<svg width="' + W + '" height="' + (BASE + 22) + '" role="img" aria-label="Registros por hora del día">';
+    [0.5, 1].forEach(p => { const yy = BASE - Math.round(H * p); g += '<line x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="#E6EAF2" stroke-width="1"/>'; });
+    g += '<line x1="0" x2="' + W + '" y1="' + BASE + '" y2="' + BASE + '" stroke="#C9D0DE" stroke-width="1"/>';
+    horas.forEach((h, i) => {
+      const x = 4 + i * CW, cx = x + CW / 2, bx = cx - BW / 2, a = pa[h] || 0, c = pc[h] || 0, t = a + c;
+      g += '<g class="col" data-h="' + h + '" tabindex="0"><title>' + String(h).padStart(2, '0') + ':00 a ' + String(h).padStart(2, '0') + ':59 · ' + t + ' registros' + (D.vA && D.vC ? ' (' + a + ' pruebas · ' + c + ' caminatas)' : '') + '</title>';
+      g += '<rect class="hl" x="' + x + '" y="0" width="' + CW + '" height="' + (BASE + 22) + '" fill="transparent" rx="6"/>';
+      if (t) {
+        const ha = alto(a), hc = alto(c), gap = ha && hc ? 2 : 0; let yTop = BASE;
+        if (ha) { g += '<rect x="' + bx + '" y="' + (BASE - ha) + '" width="' + BW + '" height="' + ha + '" fill="' + C_ALC + '" rx="' + (hc ? 1 : 4) + '"/><rect x="' + bx + '" y="' + (BASE - Math.min(4, ha)) + '" width="' + BW + '" height="' + Math.min(4, ha) + '" fill="' + C_ALC + '"/>'; yTop = BASE - ha; }
+        if (hc) { const hh = Math.max(hc - gap, 2); g += '<rect x="' + bx + '" y="' + (yTop - gap - hh) + '" width="' + BW + '" height="' + hh + '" fill="' + C_CAM + '" rx="4"/>' + (ha ? '' : '<rect x="' + bx + '" y="' + (BASE - Math.min(4, hh)) + '" width="' + BW + '" height="' + Math.min(4, hh) + '" fill="' + C_CAM + '"/>'); yTop = yTop - gap - hh; }
+        g += '<text x="' + cx + '" y="' + (yTop - 4) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1A2238">' + t + '</text>';
+      }
+      g += '<text x="' + cx + '" y="' + (BASE + 14) + '" text-anchor="middle" font-size="11" font-weight="' + (h === pico ? 800 : 600) + '" fill="' + (h === pico ? '#0B2F8F' : '#6A7490') + '">' + h + 'h</text></g>';
+    });
+    g += '</svg>';
+    const ley = (D.vA ? '<span><i style="background:' + C_ALC + '"></i>Pruebas de alcohol</span>' : '') + (D.vC ? '<span><i style="background:' + C_CAM + '"></i>Caminatas</span>' : '');
+    $('sHora').innerHTML = '<div class="gLey">' + ley + '<span style="margin-left:auto">Hora con más: <b style="color:var(--texto)">' + pico + ':00</b> (' + tot(pico) + ' de ' + suma + ')</span></div>' +
+      '<div class="gIng" id="sHoraSc">' + g + '</div><p style="font-size:11.5px;color:var(--t2);margin:6px 2px 0">Toca una barra para ver los registros de esa hora.' + (D.vC ? ' En caminatas se usa la hora en que se envió el formulario.' : '') + '</p>';
+    $('sHoraSc').querySelectorAll('.col').forEach(el => {
+      const ir = () => { const h = Number(el.dataset.h), en = x => horaDe(x) === h;
+        if (!tot(h)) return toast('Sin registros a las ' + h + ':00');
+        cuadroRegs('🕒 ' + String(h).padStart(2, '0') + ':00 a ' + String(h).padStart(2, '0') + ':59', esc(nomMes(SD.mes)) + ' · ' + esc(zonaTxt()), D.vA ? D.alc.filter(x => en(x.h)) : null, D.vC ? D.cam.filter(x => en(x.hs)) : null); };
+      el.onclick = ir; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); } };
+    });
+  }
+
+  /* ---------- PDF por lector ---------- */
+  function textoLecSg(e){
+    const pos = e.a.some(esPos), uA = ultimo(e.a), uC = ultimo(e.c);
+    return ['*Pruebas de alcohol y caminatas · ' + e.l.n + '*\nOficina: *' + e.l.o + '* · Mes: *' + nomMes(SD.mes) + '*',
+      '🧪 Pruebas de alcohol: *' + e.a.length + '*' + (uA ? ' · última el ' + fechaBonita(uA.f) : '') + (pos ? '\n🚨 *Con resultado POSITIVO*' : '') + '\n🚶 Caminatas de seguridad: *' + e.c.length + '*' + (uC ? ' · última el ' + fechaBonita(uC.f) : ''),
+      'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
+  }
+  async function pdfLecSg(e, compartir){
+    const b1 = $('sLecWa'), b2 = $('sLecDesc'); b1.disabled = b2.disabled = true; const t0 = b1.textContent; b1.textContent = '⏳ Generando PDF…';
+    try {
+      await libsPdf();
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const W = 210, M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], GRIS = [106, 116, 144];
+      encabezadoSg(doc, 'Alcohol y caminatas · ' + e.l.n, (e.l.c ? 'Código ' + e.l.c + '   ·   ' : '') + e.l.o + '   ·   ' + nomMes(SD.mes));
+      const pos = e.a.some(esPos), kp = [['Pruebas de alcohol', String(e.a.length), e.a.length ? (pos ? ROJO : VERDE) : ROJO], ['Positivas', String(e.a.filter(esPos).length), ROJO], ['Caminatas', String(e.c.length), e.c.length ? VERDE : ROJO], ['Con hallazgos', String(e.c.filter(hallazgoCam).length), [217, 122, 0]]];
+      let y = kpisSg(doc, kp, 34);
+      const estilo = estiloSg();
+      const titulo = s => { if (y > 262) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+      titulo('Pruebas de alcohol (' + e.a.length + ')');
+      if (e.a.length) { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Fecha', 'Hora', 'Resultado', 'Valor', 'Aplicó', 'Lugar', 'Comentarios', 'Evidencia']],
+          body: e.a.slice().sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h)).map(x => [fechaBonita(x.f), x.h, x.res, x.val, x.aud, x.lug, x.com && x.com !== '0' ? x.com : '', x.ev.length ? x.ev.length + ' foto(s)' : '']),
+          columnStyles: { 0: { halign: 'center' }, 1: { halign: 'center' }, 2: { fontStyle: 'bold' }, 7: { textColor: [30, 80, 170] } },
+          didParseCell: d => { if (d.section === 'body' && d.column.index === 2) d.cell.styles.textColor = /POSITIV/i.test(d.cell.raw) ? ROJO : VERDE; },
+          didDrawCell: d => { if (d.section === 'body' && d.column.index === 7) { const x = e.a.slice().sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h))[d.row.index]; if (x && x.ev[0]) doc.link(d.cell.x, d.cell.y, d.cell.width, d.cell.height, { url: urlEv(x.ev[0]) }); } } })); y = doc.lastAutoTable.finalY + 9; }
+      else { doc.setTextColor(...ROJO); doc.setFontSize(10); doc.text('Sin prueba de alcohol en el mes.', M, y + 3); y += 11; }
+      titulo('Caminatas de seguridad (' + e.c.length + ')');
+      if (e.c.length) { const C = e.c.slice().sort((a, b) => a.f.localeCompare(b.f)); doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Fecha', 'Supervisor', 'Tipo', 'Itinerario', 'Localidad', 'Suspensión', 'Reposición EPP', 'Evidencia']],
+          body: C.map(x => [fechaBonita(x.f), x.sup, x.tipo, x.it, x.loc, x.susp ? 'SÍ' + (x.mot ? ': ' + x.mot : '') : 'NO', x.epp ? 'SÍ' + (x.dot ? ': ' + x.dot : '') : 'NO', x.ev.length ? x.ev.length + ' foto(s)' : '']),
+          columnStyles: { 0: { halign: 'center' }, 7: { textColor: [30, 80, 170] } },
+          didParseCell: d => { if (d.section === 'body' && (d.column.index === 5 || d.column.index === 6) && /^SÍ/.test(d.cell.raw)) { d.cell.styles.textColor = ROJO; d.cell.styles.fontStyle = 'bold'; } },
+          didDrawCell: d => { if (d.section === 'body' && d.column.index === 7) { const x = C[d.row.index]; if (x && x.ev[0]) doc.link(d.cell.x, d.cell.y, d.cell.width, d.cell.height, { url: urlEv(x.ev[0]) }); } } })); y = doc.lastAutoTable.finalY + 9; }
+      else { doc.setTextColor(...ROJO); doc.setFontSize(10); doc.text('Sin caminata de seguridad en el mes.', M, y + 3); y += 11; }
+      pieSg(doc, 'Alcohol y caminatas');
+      const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      await compartirArchivo(doc.output('blob'), 'Alcohol_y_Caminatas_' + limpio(e.l.n) + '_' + SD.mes + '.pdf', textoLecSg(e), compartir);
+    } catch (x) { toast('⚠ ' + (x.message || 'No se pudo generar el PDF'), 5000); }
+    finally { b1.disabled = b2.disabled = false; b1.textContent = t0; }
+  }
+  function encabezadoSg(doc, tit, sub){
+    const W = 210, M = 12, ahora = new Date(), hora = ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
+    doc.setFillColor(0, 31, 110); doc.rect(0, 0, W, 28, 'F');
+    try { doc.setFillColor(255, 255, 255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(doc.splitTextToSize(tit, W - M - 30)[0], M + 23, 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(sub + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
+    doc.setFillColor(230, 0, 0); doc.rect(0, 28, W, 1.2, 'F');
+  }
+  function kpisSg(doc, kp, y){
+    const W = 210, M = 12, n = kp.length, bw = (W - 2 * M - (n - 1) * 3) / n;
+    kp.forEach((k, i) => { const x = M + i * (bw + 3);
+      doc.setDrawColor(213, 219, 231); doc.setFillColor(247, 249, 252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+      doc.setTextColor(...k[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(k[1], x + bw / 2, y + 9, { align: 'center' });
+      doc.setTextColor(106, 116, 144); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text(k[0], x + bw / 2, y + 14.5, { align: 'center' }); });
+    return y + 26;
+  }
+  const estiloSg = () => ({ theme: 'grid', margin: { left: 12, right: 12 }, styles: { fontSize: 8, cellPadding: 1.6, lineColor: [221, 226, 236], lineWidth: 0.2, textColor: [26, 34, 56] },
+                            headStyles: { fillColor: [0, 31, 110], textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247, 249, 252] } });
+  function pieSg(doc, que){
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(106, 116, 144); doc.setFont('helvetica', 'normal');
+      doc.text('COMSEGSA Lecturas · App de Supervisores · ' + que, 12, 290); doc.text('Página ' + i + ' de ' + n, 198, 290, { align: 'right' }); }
+  }
+
+  /* ---------- PDF y mensaje de resumen (botón 📄 PDF) ---------- */
+  function textoPdfSg(){
+    const D = sgDatos(), N = D.L.length;
+    return ['*' + (D.vA && D.vC ? 'Pruebas de alcohol y caminatas' : D.vA ? 'Pruebas de alcohol' : 'Caminatas de seguridad') + ' · ' + zonaTxt() + '*\nMes: *' + nomMes(SD.mes) + '*',
+      [D.vA ? '🧪 Lectores con prueba de alcohol: *' + D.conA + '/' + N + '*' : '', D.vC ? '🚶 Lectores con caminata: *' + D.conC + '/' + N + '*' : '', D.vA && D.vC ? '✅ Con ambas: *' + D.ambas + '/' + N + '*' : ''].filter(Boolean).join('\n'),
+      [D.vA ? '🚨 Pruebas positivas: *' + D.pos.length + '*' : '', D.vC ? '⛔ Caminatas con labores suspendidas: *' + D.cam.filter(c => c.susp).length + '*\n🦺 EPP por reponer: *' + D.cam.filter(c => c.epp).length + '*' : ''].filter(Boolean).join('\n'),
+      'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
+  }
+  function armarPdfSg(incluirSin){
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0];
+    const D = sgDatos(), N = D.L.length, pc = v => N ? Math.round(v * 100 / N) : 0;
+    encabezadoSg(doc, D.vA && D.vC ? 'Pruebas de alcohol y caminatas de seguridad' : D.vA ? 'Pruebas de alcohol' : 'Caminatas de seguridad', zonaTxt() + '   ·   Mes: ' + nomMes(SD.mes));
+    const kA = [['Con prueba de alcohol', D.conA + '/' + N, pc(D.conA) >= 90 ? VERDE : pc(D.conA) >= 60 ? NAR : ROJO], ['Pruebas realizadas', String(D.alc.length), AZUL], ['Positivas', String(D.pos.length), ROJO]],
+          kC = [['Con caminata', D.conC + '/' + N, pc(D.conC) >= 90 ? VERDE : pc(D.conC) >= 60 ? NAR : ROJO], ['Caminatas realizadas', String(D.cam.length), AZUL], ['Con hallazgos', String(D.hal.length), NAR]];
+    let y = kpisSg(doc, D.vA && D.vC ? [kA[0], kC[0], kA[1], kC[1], kA[2]] : D.vA ? kA : kC, 34);
+    const estilo = estiloSg();
+    const titulo = s => { if (y > 262) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+    const tabla = (head, body, extra) => { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [head], body }, extra || {})); y = doc.lastAutoTable.finalY + 9; };
+    const ofs = {};
+    D.L.forEach(e => { const x = ofs[e.l.o] || (ofs[e.l.o] = { o: e.l.o, r: e.l.r, t: 0, a: 0, c: 0, n: 0, m: 0, p: 0 }); x.t++; if (e.a.length) x.a++; if (e.c.length) x.c++; x.n += e.a.length; x.m += e.c.length; if (e.a.some(esPos)) x.p++; });
+    titulo('Cumplimiento por oficina');
+    // Columnas según el filtro de tipo (ambos / solo pruebas / solo caminatas)
+    const CO = [['Región', x => x.r, 0], ['Oficina', x => x.o, 0], ['Lectores', x => x.t, 1], ['Con prueba alcohol', x => x.a, D.vA ? 1 : -1], ['% alcohol', x => Math.round(x.a * 100 / x.t) + '%', D.vA ? 2 : -1],
+      ['Con caminata', x => x.c, D.vC ? 1 : -1], ['% caminata', x => Math.round(x.c * 100 / x.t) + '%', D.vC ? 2 : -1], ['Pruebas', x => x.n, D.vA ? 1 : -1], ['Caminatas', x => x.m, D.vC ? 1 : -1], ['Positivas', x => x.p || '', D.vA ? 3 : -1]].filter(c => c[2] >= 0);
+    const cst = {}; CO.forEach((c, i) => { if (c[2]) cst[i] = c[2] === 1 ? { halign: 'center' } : c[2] === 2 ? { halign: 'center', fontStyle: 'bold' } : { halign: 'center', textColor: ROJO, fontStyle: 'bold' }; });
+    tabla(CO.map(c => c[0]), Object.values(ofs).sort((a, b) => (a.r || '').localeCompare(b.r || '') || a.o.localeCompare(b.o)).map(x => CO.map(c => c[1](x))), { columnStyles: cst });
+    if (D.vA) titulo('Pruebas de alcohol positivas (' + D.pos.length + ')');
+    if (!D.vA) {} else if (D.pos.length) tabla(['Fecha', 'Hora', 'Código', 'Lector', 'Oficina', 'Valor', 'Aplicó', 'Comentarios'], D.pos.map(x => [fechaBonita(x.f), x.h, x.c, x.n, x.o || x.r, x.val, x.aud, x.com && x.com !== '0' ? x.com : '']), { columnStyles: { 5: { textColor: ROJO, fontStyle: 'bold' } } });
+    else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('Sin pruebas positivas en el mes.', M, y + 3); y += 11; }
+    if (D.hal.length) { titulo('Caminatas con labores suspendidas o EPP por reponer (' + D.hal.length + ')');
+      tabla(['Fecha', 'Código', 'Lector', 'Oficina', 'Supervisor', 'Suspensión', 'Reposición EPP'], D.hal.map(x => [fechaBonita(x.f), x.c, x.n, x.o || x.r, x.sup, x.susp ? 'SÍ' + (x.mot ? ': ' + x.mot : '') : 'NO', x.epp ? 'SÍ' + (x.dot ? ': ' + x.dot : '') : 'NO']),
+        { didParseCell: d => { if (d.section === 'body' && (d.column.index === 5 || d.column.index === 6) && /^SÍ/.test(d.cell.raw)) d.cell.styles.textColor = ROJO; } }); }
+    const S = {}; D.alc.forEach(x => { (S[x.aud] = S[x.aud] || [0, 0])[0]++; }); D.cam.forEach(x => { (S[x.sup] = S[x.sup] || [0, 0])[1]++; });
+    titulo('Realizadas por supervisor');
+    const orden = Object.keys(S).sort((a, b) => (S[b][0] + S[b][1]) - (S[a][0] + S[a][1]));
+    if (D.vA && D.vC) tabla(['Supervisor', 'Pruebas de alcohol', 'Caminatas', 'Total'], orden.map(k => [k || 'Sin nombre', S[k][0], S[k][1], S[k][0] + S[k][1]]),
+      { columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center', fontStyle: 'bold' } } });
+    else tabla(['Supervisor', D.vA ? 'Pruebas de alcohol' : 'Caminatas'], orden.map(k => [k || 'Sin nombre', S[k][D.vA ? 0 : 1]]), { columnStyles: { 1: { halign: 'center', fontStyle: 'bold' } } });
+    // Registros por hora del día
+    const ph = {}; D.alc.forEach(x => { const h = horaDe(x.h); if (h !== null) (ph[h] = ph[h] || [0, 0])[0]++; }); D.cam.forEach(x => { const h = horaDe(x.hs); if (h !== null) (ph[h] = ph[h] || [0, 0])[1]++; });
+    const hk = Object.keys(ph).map(Number).sort((a, b) => a - b);
+    if (hk.length) { titulo('Registros por hora del día' + (D.vC ? ' (caminatas: hora de envío del formulario)' : ''));
+      const tt = hk.reduce((a, h) => a + ph[h][0] + ph[h][1], 0);
+      tabla(['Hora'].concat(D.vA ? ['Pruebas de alcohol'] : [], D.vC ? ['Caminatas'] : [], ['Total', '% del total']), hk.map(h => [String(h).padStart(2, '0') + ':00 - ' + String(h).padStart(2, '0') + ':59'].concat(D.vA ? [ph[h][0]] : [], D.vC ? [ph[h][1]] : [], [ph[h][0] + ph[h][1], Math.round((ph[h][0] + ph[h][1]) * 100 / tt) + '%'])),
+        { columnStyles: { 0: { halign: 'center' }, 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center', fontStyle: 'bold' }, 4: { halign: 'center' } } }); }
+    if (incluirSin) {
+      const SA = D.L.filter(e => !e.a.length).sort((a, b) => a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n)), SC = D.L.filter(e => !e.c.length).sort((a, b) => a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n));
+      if (D.vA) titulo('Lectores sin prueba de alcohol (' + SA.length + ')'); if (D.vA && SA.length) tabla(['Código', 'Lector', 'Oficina', 'Región'], SA.map(e => [e.l.c, e.l.n, e.l.o, e.l.r]), { columnStyles: { 0: { halign: 'center' } } });
+      if (D.vC) titulo('Lectores sin caminata (' + SC.length + ')'); if (D.vC && SC.length) tabla(['Código', 'Lector', 'Oficina', 'Región'], SC.map(e => [e.l.c, e.l.n, e.l.o, e.l.r]), { columnStyles: { 0: { halign: 'center' } } });
+    }
+    pieSg(doc, 'Alcohol y caminatas');
+    const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    return { blob: doc.output('blob'), nombre: (D.vA && D.vC ? 'Alcohol_y_Caminatas_' : D.vA ? 'Pruebas_de_Alcohol_' : 'Caminatas_') + limpio(zonaTxt()) + '_' + SD.mes + '.pdf' };
+  }
+
+  /* =========================================================
+     JORNADA DE LABORES (inicio y fin con foto, GPS y verificación de rostro)
+     Los datos vienen del Apps Script del Portal del Lector (API_FORM).
+     ========================================================= */
+  const JOR_INICIO_TARDE = '08:00';          // un inicio después de esta hora se marca como "inicio tardío"
+  let JD = null, JFILTRO = 'sin', JDIA = '', JMAPA = null, JTODOMES = false;
+  const JCAPAS = { jor: true, pe: false, mo: false }, MAPA_EXTRA = {};
+  const FOTOS_J = {};
+  const esFalso = a => /ROSTRO|SIN CÁMARA/.test(a);
+  const COINC_OK = 55, COINC_MIN = 40;        // % de coincidencia: ≥55 coincide · 40-54 revisar · <40 no coincide (igual que el Apps Script)
+  const minutos = h => +h.slice(0, 2) * 60 + +h.slice(3, 5);
+  const durTxt = m => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+  function prepJo(){ $('joFecha').max = hoyISO(); if (!$('joFecha').value) $('joFecha').value = hoyISO(); JDIA = $('joFecha').value; }
+  $('joFecha').onchange = () => { JDIA = $('joFecha').value || hoyISO(); if (!JD || JD.mes !== JDIA.slice(0, 7)) cargarJo(false); else pintarJo(); };
+  function infoJo(){ if (JD && MODO === 'jo') $('actInfo').textContent = 'Jornada · ' + (JDIA === JD.hoy ? 'hoy' : fechaBonita(JDIA)) + ' · actualizado a las ' + JD.hora; }
+  function cargarJo(forzar, silencioso){
+    const ym = (JDIA || hoyISO()).slice(0, 7);
+    if (!silencioso) { $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…'; }
+    return api('jornadas', [PIN, ym], API_FORM).then(d => { JD = d; avisoJo(); if (MODO === 'jo') { infoJo(); pintarJo(); } if (forzar) toast('✓ Jornada actualizada'); })
+      .catch(e => { if (!silencioso) { $('jolista').innerHTML = '<div class="vacio">⚠ ' + esc(e.message) + (/Acción no válida/.test(e.message) ? '<br><small>Falta publicar la nueva versión del Apps Script del Portal del Lector.</small>' : '') + '</div>'; toast('⚠ ' + e.message, 6000); } })
+      .finally(() => { if (!silencioso) { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; } });
+  }
+  /* Estado de cada lector en un día */
+  function joDia(f, todos){
+    const r = $('fReg').value, o = $('fOf').value, ok = x => todos || ((!r || x.r === r) && (!o || x.o === o));
+    const M = {};
+    JD.lectores.filter(ok).forEach(l => M[l.c] = { l, m: [] });
+    const okOt = m => m.ot && m.ot !== m.o && !todos && o && m.ot === o;   // vino de apoyo a la oficina filtrada
+    JD.marcas.filter(m => m.f === f).forEach(m => {
+      let e = M[m.c];
+      if (!e) {
+        if (okOt(m)) e = M[m.c] = { l: { c: m.c, n: m.n, o: m.ot, r: m.r, fuera: true, apoyoDe: m.o }, m: [] };
+        else { if (!ok(m)) return; e = M[m.c] = { l: { c: m.c, n: m.n, o: m.o, r: m.r, fuera: true }, m: [] }; }
+      }
+      e.m.push(m);
+    });
+    return Object.values(M).map(e => {
+      // Itinerarios del día: inicio → fin → inicio → fin
+      e.m.sort((a, b) => (a.hs || a.h).localeCompare(b.hs || b.h));
+      e.tramos = []; e.m.forEach(x => { if (x.tp === 'INICIO') e.tramos.push({ ini: x, fin: null }); else if (e.tramos.length && !e.tramos[e.tramos.length - 1].fin) e.tramos[e.tramos.length - 1].fin = x; });
+      const ult = e.m[e.m.length - 1];
+      e.ini = e.tramos.length ? e.tramos[0].ini : null;
+      e.abierta = !!(ult && ult.tp === 'INICIO');
+      e.fin = ult && ult.tp === 'FIN' ? ult : null;
+      e.al = [].concat(...e.m.map(x => x.al));
+      e.falso = e.al.some(esFalso);
+      e.tarde = !!(e.ini && e.ini.h > JOR_INICIO_TARDE);
+      const co = e.m.map(x => x.co).filter(x => x != null); e.coMin = co.length ? Math.min(...co) : null;
+      const ap = e.m.map(x => x.ot).filter(x => x && x !== (e.l.apoyoDe || e.l.o)); e.apoyo = ap.length && !e.l.apoyoDe ? ap[ap.length - 1] : '';
+      const cerr = e.tramos.filter(t => t.fin);
+      e.dur = cerr.length ? cerr.reduce((s, t) => s + Math.max(0, minutos(t.fin.h) - minutos(t.ini.h)), 0) : null;
+      return e;
+    });
+  }
+  /* Aviso inmediato: insignia en la pestaña y franja roja en el Día si hoy hay posibles falsificaciones */
+  function avisoJo(){
+    if (!JD) return;
+    const E = joDia(JD.hoy, true), n = E.filter(e => e.falso).length, nAl = E.filter(e => e.al.length).length;
+    $('joBadge').textContent = n || ''; $('joBadge').classList.toggle('oculto', !n);
+    $('diaJoAlerta').classList.toggle('oculto', !n);
+    if (n) $('diaJoAlerta').innerHTML = '🚨 <b>' + n + ' posible' + (n > 1 ? 's' : '') + ' falsificaci' + (n > 1 ? 'ones' : 'ón') + '</b> en la jornada de hoy (fotos sin rostro). <u>Ver</u>';
+    if (n && !avisoJo.mostrado) { avisoJo.mostrado = true; toast('🚨 Jornada: ' + n + ' marca' + (n > 1 ? 's' : '') + ' sin rostro hoy (posible falsificación)', 7000); }
+    return nAl;
+  }
+  $('diaJoAlerta').onclick = () => { JDIA = JD.hoy; $('joFecha').value = JD.hoy; JFILTRO = 'alertas'; ponModo('jo'); ponJFiltro('alertas'); };
+  document.querySelectorAll('#jochips button').forEach(b => b.onclick = () => ponJFiltro(b.dataset.f));
+  document.querySelectorAll('#modoJo .kpi').forEach(k => k.onclick = () => ponJFiltro(k.dataset.f));
+  $('jobuscar').addEventListener('input', () => pintarJo());
+  $('jobtnPdf').onclick = () => $('btnPdf').onclick();
+  $('joAlerta').onclick = () => ponJFiltro('alertas');
+  function ponJFiltro(f){
+    JFILTRO = f;
+    document.querySelectorAll('#jochips button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    document.querySelectorAll('#modoJo .kpi').forEach(k => k.classList.toggle('sel', k.dataset.f === f));
+    pintarJo();
+  }
+
+  function pintarJo(){
+    if (!JD) return;
+    const f = JDIA || JD.hoy, E = joDia(f), lista = E.filter(e => !e.l.fuera);
+    const nIni = lista.filter(e => e.ini).length, nFin = lista.filter(e => e.fin).length, nFal = E.filter(e => e.falso).length;
+    $('jkIni').textContent = nIni + '/' + lista.length; $('jkFin').textContent = nFin; $('jkSin').textContent = lista.length - nIni; $('jkAl').textContent = E.filter(e => e.al.length).length;
+    const pc = lista.length ? Math.round(nFin * 100 / lista.length) : 0;
+    $('jpctTxt').textContent = 'Jornadas completas · ' + (f === JD.hoy ? 'hoy' : fechaBonita(f)); $('jpctNum').textContent = pc + '%'; $('jpctBar').style.width = pc + '%';
+    $('jpctBar').style.background = pc >= 90 ? 'var(--verde)' : pc >= 60 ? 'var(--nar)' : 'var(--rojo)';
+    $('joAlerta').classList.toggle('oculto', !nFal);
+    if (nFal) $('joAlerta').innerHTML = '🚨 <b>' + nFal + ' posible' + (nFal > 1 ? 's' : '') + ' falsificaci' + (nFal > 1 ? 'ones' : 'ón') + '</b> · foto sin rostro. Toca para revisar.';
+    pintarCalJo();
+    $('joMapaBox').classList.toggle('oculto', JFILTRO !== 'mapa'); $('jolista').classList.toggle('oculto', JFILTRO === 'mapa');
+    if (JFILTRO === 'mapa') return pintarMapaJo();
+    const q = normN($('jobuscar').value);
+    let L = E.filter(e => !q || normN(e.l.n + ' ' + e.l.c + ' ' + e.l.o + ' ' + (e.ini ? e.ini.it : '')).includes(q)), h = '';
+    if (JFILTRO === 'of') {
+      const ofs = {};
+      lista.forEach(e => { const x = ofs[e.l.o] || (ofs[e.l.o] = { o: e.l.o, r: e.l.r, t: 0, i: 0, fi: 0, al: 0 }); x.t++; if (e.ini) x.i++; if (e.fin) x.fi++; if (e.al.length) x.al++; });
+      let g = null;
+      Object.values(ofs).sort((a, b) => (a.r || '').localeCompare(b.r || '') || a.i / a.t - b.i / b.t).forEach(x => {
+        if (x.r !== g) { g = x.r; h += '<div class="grp">' + esc(x.r || '') + '</div>'; }
+        const p = Math.round(x.i * 100 / x.t);
+        h += '<div class="it" data-o="' + esc(x.o) + '"><div class="av ' + (p >= 90 ? 'v' : p >= 60 ? 'n' : 'r') + '" style="font-size:12px">' + p + '%</div><div class="tx"><b>' + esc(x.o) + '</b><small>' + x.i + ' de ' + x.t + ' iniciaron · ' + x.fi + ' finalizaron</small><div class="bd">' +
+             (x.t - x.i ? '<span class="b no">Sin marcar ' + (x.t - x.i) + '</span>' : '<span class="b si">✓ Todos marcaron</span>') + (x.al ? '<span class="b no">🚨 ' + x.al + ' con alerta</span>' : '') + '</div></div></div>';
+      });
+      $('jolista').innerHTML = h || '<div class="vacio">Sin lectores en este filtro</div>';
+      $('jolista').querySelectorAll('.it').forEach(el => el.onclick = () => { $('fOf').value = el.dataset.o; LS.set('sup_of', el.dataset.o); $('fOf').onchange(); ponJFiltro('sin'); });
+      return;
+    }
+    if (JFILTRO === 'ros') {
+      const R = JD.rostros || {}, V = lista.filter(e => !q || normN(e.l.n + ' ' + e.l.c).includes(q)).sort((a, b) => (R[a.l.c] ? 1 : 0) - (R[b.l.c] ? 1 : 0) || a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n));
+      const nR = lista.filter(e => R[e.l.c]).length;
+      h = '<div class="grp">👤 ' + nR + ' de ' + lista.length + ' lectores con rostro registrado</div><p style="font-size:12.5px;color:var(--t2);margin:6px 4px 10px">Toma 3 fotos del lector con buena luz, de frente, sin gorra ni lentes oscuros. Con el registro, cada marca de inicio y fin muestra el % de coincidencia.</p>';
+      h += V.map(e => '<div class="it" data-c="' + esc(e.l.c) + '"><div class="av ' + (R[e.l.c] ? 'v' : 'r') + '">' + (R[e.l.c] ? '✓' : esc(iniciales(e.l.n))) + '</div><div class="tx"><b>' + esc(e.l.n) + '</b><small>' + esc(e.l.c) + ' · ' + esc(e.l.o) + '</small><div class="bd">' +
+        (R[e.l.c] ? '<span class="b si">Registrado el ' + esc(fechaBonita(R[e.l.c].f)) + '</span>' : '<span class="b no">📸 Sin registro de rostro</span>') + '</div></div></div>').join('');
+      $('jolista').innerHTML = h;
+      $('jolista').querySelectorAll('.it').forEach(el => el.onclick = () => { const e = V.find(x => x.l.c === el.dataset.c); registrarRostroJo(e.l, () => pintarJo()); });
+      return;
+    }
+    const sel = { sin: e => !e.ini && !e.l.fuera, abierta: e => e.abierta, ok: e => e.ini, alertas: e => e.al.length || e.tarde }[JFILTRO] || (() => true);
+    L = L.filter(sel);
+    if (JFILTRO === 'alertas') L.sort((a, b) => (b.falso - a.falso) || (b.al.length - a.al.length) || a.l.n.localeCompare(b.l.n));
+    else L.sort((a, b) => a.l.o.localeCompare(b.l.o) || (a.ini ? a.ini.h : '99').localeCompare(b.ini ? b.ini.h : '99') || a.l.n.localeCompare(b.l.n));
+    if (!L.length) { $('jolista').innerHTML = '<div class="vacio">' + (q ? 'Sin resultados para la búsqueda' : { sin: '🎉 Todos marcaron su inicio', abierta: 'Nadie tiene la jornada abierta', ok: 'Nadie ha marcado todavía', alertas: '🎉 Sin alertas en este día' }[JFILTRO]) + '</div>'; return; }
+    let g = null;
+    L.forEach(e => {
+      if (JFILTRO !== 'alertas' && e.l.o !== g) { g = e.l.o; h += '<div class="grp">' + esc(g) + ' · ' + L.filter(x => x.l.o === g).length + '</div>'; }
+      const av = e.falso ? '<div class="av r" style="font-size:18px">🚨</div>' : !e.ini ? '<div class="av r">' + esc(iniciales(e.l.n)) + '</div>' : e.fin ? '<div class="av v" style="font-size:11px">' + esc(e.ini.h) + '</div>' : '<div class="av n" style="font-size:11px">' + esc(e.ini.h) + '</div>';
+      const chips = (!e.ini ? '<span class="b no">Sin marca de inicio</span>' : '<span class="b si">▶️ ' + esc(e.ini.h) + '</span>' + (e.fin ? '<span class="b si">⏹️ ' + esc(e.fin.h) + '</span><span class="b gr">' + durTxt(e.dur) + '</span>' : '<span class="b al">' + (f < JD.hoy ? 'Sin marca de fin' : 'En jornada') + '</span>') +
+                    (e.tramos.length > 1 ? '<span class="b gr">' + e.tramos.length + ' itinerarios</span>' : '')) +
+                    (e.tarde ? '<span class="b al">Inicio tardío</span>' : '') + (e.falso ? '<span class="b no">🚨 Posible falsificación</span>' : '') +
+                    (e.coMin != null ? '<span class="b ' + (e.coMin >= COINC_OK ? 'si' : e.coMin >= COINC_MIN ? 'al' : 'no') + '">👤 ' + e.coMin + '%</span>' : '') +
+                    (e.apoyo ? '<span class="b gr">↪ Apoyo en ' + esc(e.apoyo) + '</span>' : '') +
+                    e.al.filter(a => !esFalso(a) && !/^COINCIDENCIA/.test(a)).map(a => '<span class="b no">' + esc(a.split(':')[0].split('(')[0].trim()) + '</span>').join('') +
+                    (e.l.apoyoDe ? '<span class="b gr">↩ Viene de apoyo · ' + esc(e.l.apoyoDe) + '</span>' : e.l.fuera ? '<span class="b gr">No está en LECTORES</span>' : '');
+      h += '<div class="it" data-c="' + esc(e.l.c) + '">' + av + '<div class="tx"><b>' + esc(e.l.n) + '</b><small>' + esc(e.l.c) + (JFILTRO === 'alertas' ? ' · ' + esc(e.l.o) : '') + (e.ini && e.ini.it ? ' · Itin. ' + esc(e.ini.it) : '') + (e.ini && e.ini.loc ? ' · ' + esc(e.ini.loc) : '') + '</small><div class="bd">' + chips + '</div></div></div>';
+    });
+    $('jolista').innerHTML = h;
+    $('jolista').querySelectorAll('.it').forEach(el => el.onclick = () => detalleJo(L.find(e => e.l.c === el.dataset.c), f));
+  }
+
+  function pintarCalJo(){
+    const ym = JD.mes, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate(), ini = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+    const r = $('fReg').value, o = $('fOf').value, okL = x => (!r || x.r === r) && (!o || x.o === o);
+    const total = JD.lectores.filter(okL).length, pd = {};
+    new Set(JD.marcas.filter(okL).map(m => m.f)).forEach(f => pd[f] = joDia(f).filter(e => e.m.length));
+    let h = '<div class="cal cal7"><div class="ch">L</div><div class="ch">M</div><div class="ch">M</div><div class="ch">J</div><div class="ch">V</div><div class="ch">S</div><div class="ch">D</div>';
+    for (let i = 0; i < ini; i++) h += '<div class="cd vac"></div>';
+    for (let d = 1; d <= nd; d++) {
+      const f = ym + '-' + String(d).padStart(2, '0'), X = pd[f] || [], dom = (ini + d - 1) % 7 === 6;
+      const comp = X.filter(e => e.ini && e.fin).length, inis = X.filter(e => e.ini && !e.l.fuera).length, fal = X.filter(e => e.falso).length, al = X.filter(e => e.al.length).length;
+      const fut = f > JD.hoy, sin = !fut && !dom ? Math.max(0, total - inis) : 0;
+      const cls = fut ? 'fut' : X.length ? (sin ? 'no' : 'si') : dom ? 'dom' : 'no';
+      h += '<div class="cd ' + cls + (f === JD.hoy ? ' hoy' : '') + (f === JDIA ? ' sel' : '') + '" data-f="' + f + '"><b>' + d + '</b>' +
+           (comp ? '<span>✓' + comp + '</span>' : '') + (sin ? '<span class="rj">✗' + sin + '</span>' : '') + (fal ? '<span class="rj">🚨' + fal + '</span>' : al ? '<span class="rj">⚠' + al + '</span>' : '') + '</div>';
+    }
+    h += '</div><div class="leyenda"><span><i style="background:#CDEFD8"></i>Todos marcaron</span><span><i style="background:#FFD9D9"></i>Faltan marcas</span><span><i style="background:#E6E8EE"></i>Domingo</span></div>' +
+         '<p style="font-size:11.5px;color:var(--t2);margin:6px 0 0"><b style="color:#0B6B3D">✓</b> jornadas completas · <b style="color:#B00000">✗</b> sin marca de inicio · <b style="color:#B00000">🚨</b> posible falsificación · <b style="color:#B00000">⚠</b> otras alertas. Toca un día para verlo.</p>';
+    $('joCal').innerHTML = h;
+    $('joCal').querySelectorAll('.cd[data-f]').forEach(el => el.onclick = () => { if (el.dataset.f > JD.hoy) return; JDIA = el.dataset.f; $('joFecha').value = JDIA; infoJo(); pintarJo(); });
+  }
+
+  /* ---------- Detalle de un lector en un día ---------- */
+  function fotoJ(id){
+    if (FOTOS_J[id]) return Promise.resolve(FOTOS_J[id]);
+    return api('fotoJornada', [PIN, id], API_FORM).then(f => (FOTOS_J[id] = 'data:' + f.tipo + ';base64,' + f.datos));
+  }
+  function detalleJo(e, f){
+    const reg = JD.rostros && JD.rostros[e.l.c];
+    const tarjeta = (m, tit) => {
+      if (!m) return '<div class="sec"><h4>' + tit + '</h4><p style="color:#B00000;font-weight:700">Sin marca</p></div>';
+      const falso = m.al.some(esFalso);
+      return '<div class="sec"' + (m.al.length ? ' style="border-color:#F5B5B5;background:#FFF7F7"' : '') + '><h4>' + tit + ' · <span style="font-size:18px">' + esc(m.h) + '</span></h4>' +
+        (m.al.length ? '<div style="margin:4px 0 8px">' + m.al.map(a => '<p style="margin:2px 0;color:#B00000;font-weight:700">' + (esFalso(a) ? '🚨 ' : '⚠️ ') + esc(a) + '</p>').join('') + '</div>' : '') +
+        '<p><span style="color:var(--t2)">Rostro:</span> <b style="color:' + (m.ro ? '#0B6B3D' : '#B00000') + '">' + (m.ro ? '✅ Detectado (' + m.sc + '% de confianza)' : falso ? '❌ No se detectó un rostro' : '—') + '</b></p>' +
+        (m.co != null ? '<p><span style="color:var(--t2)">Coincidencia con el rostro registrado:</span> <b style="font-size:17px;color:' + (m.co >= COINC_OK ? '#0B6B3D' : m.co >= COINC_MIN ? '#8A4B00' : '#B00000') + '">' + m.co + '%</b> ' + (m.co >= COINC_OK ? '✅' : m.co >= COINC_MIN ? '⚠️ revisar' : '❌ no coincide') + '</p>'
+          : m.ro ? '<p style="color:var(--t2)">Coincidencia: <b>sin rostro registrado</b> para comparar</p>' : '') +
+        (m.it ? '<p><span style="color:var(--t2)">Itinerario:</span> <b>' + esc(m.it) + '</b></p>' : '') +
+        (m.ot ? '<p><span style="color:var(--t2)">Oficina de trabajo:</span> <b>' + esc(m.ot) + '</b>' + (m.ot !== m.o ? ' <span style="color:#8A4B00;font-weight:700">↪ apoyo (su oficina es ' + esc(m.o) + ')</span>' : '') + '</p>' : '') +
+        (m.loc ? '<p><span style="color:var(--t2)">Localidad:</span> <b>' + esc(m.loc) + '</b></p>' : '') +
+        (m.g ? '<p><span style="color:var(--t2)">Ubicación:</span> <a href="https://www.google.com/maps?q=' + m.g[0] + ',' + m.g[1] + '" target="_blank" rel="noopener">📍 ' + esc(m.u || 'Ver en el mapa') + '</a>' + (m.acc ? ' <small>(±' + m.acc + ' m)</small>' : '') + '</p>' : '<p style="color:#B00000"><b>Sin ubicación GPS</b></p>') +
+        (m.ht && m.ht.slice(0, 5) !== m.h ? '<p><span style="color:var(--t2)">Hora del teléfono:</span> ' + esc(m.ht.slice(0, 5)) + '</p>' : '') +
+        '<div class="jfotos"><div><small>Foto de la marca</small><div id="jf_' + esc(m.id) + '" class="vacio">Cargando foto…</div></div>' +
+        (reg ? '<div><small>Rostro registrado</small><div class="jfReg vacio">Cargando…</div></div>' : '') + '</div></div>';
+    };
+    let h = '<h3>⏱️ ' + esc(e.l.n) + '</h3><div class="sub">Código ' + esc(e.l.c) + ' · ' + esc(e.l.o) + (e.l.r ? ' · ' + esc(e.l.r) : '') + '<br>' + esc(fechaBonita(f)) + '</div>';
+    if (e.falso) h += '<div class="moniv grande" style="background:#E60000;color:#fff;margin-bottom:10px">🚨 Posible falsificación<small>' + (e.al.some(a => /NO COINCIDE/.test(a)) ? 'El rostro de la foto no coincide con el registrado. Verifica con el lector.' : 'La foto no muestra un rostro. Verifica con el lector.') + '</small></div>';
+    h += '<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi ' + (e.ini ? 'ok' : 'ck') + '"><b>' + (e.ini ? esc(e.ini.h) : '--:--') + '</b><span>Inicio' + (e.tarde ? ' (tardío)' : '') + '</span></div>' +
+         '<div class="kpi ' + (e.fin ? 'ok' : 'al') + '"><b>' + (e.fin ? esc(e.fin.h) : '--:--') + '</b><span>Fin' + (e.abierta && e.tramos.length > 1 ? ' (itin. ' + e.tramos.length + ' abierto)' : '') + '</span></div><div class="kpi"><b style="font-size:16px;color:var(--azul2)">' + (e.dur != null ? durTxt(e.dur) : '—') + '</b><span>Duración' + (e.tramos.length > 1 ? ' (' + e.tramos.length + ' itin.)' : '') + '</span></div></div>';
+    const varios = e.tramos.length > 1;
+    if (!e.m.length) h += tarjeta(null, '▶️ Inicio de jornada');
+    e.tramos.forEach((t, i) => { h += tarjeta(t.ini, '▶️ Inicio' + (varios ? ' · itinerario ' + (i + 1) : ' de jornada')) + (t.fin || i === e.tramos.length - 1 ? tarjeta(t.fin, '⏹️ Fin' + (varios ? ' · itinerario ' + (i + 1) : ' de jornada') + (t.fin ? ' · ' + durTxt(Math.max(0, minutos(t.fin.h) - minutos(t.ini.h))) : '')) : ''); });
+    const tel = (DATOS && (DATOS.lectores.find(x => x.c === e.l.c) || {}).t) || '';
+    const msg = !e.ini ? 'Hola ' + e.l.n.split(' ')[0] + ', no tenemos tu *marca de INICIO de jornada* de hoy en el Portal del Lector. Márcala con tu *primera lectura* del itinerario, por favor.'
+              : e.falso ? 'Hola ' + e.l.n.split(' ')[0] + ', tu marca de jornada de hoy *no muestra tu rostro*. Recuerda que la foto debe ser de tu cara, tomada en el momento. Por favor comunícate conmigo.'
+              : e.abierta ? 'Hola ' + e.l.n.split(' ')[0] + ', recuerda marcar el *FIN de tu jornada* en el Portal del Lector con tu *última lectura* del itinerario.' : '';
+    if (msg && tel) h += '<a class="btn" style="display:block;text-align:center;background:#1FA855;margin-top:10px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + (tel.length === 8 ? '502' + tel : tel) + '?text=' + encodeURIComponent(msg + '\n\n*Supervisión COMSEGSA*') + '">💬 Escribirle por WhatsApp</a>';
+    h += '<div class="sec" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>👤 Rostro registrado</b><br><small style="color:var(--t2)">' + (reg ? 'Registrado el ' + esc(fechaBonita(reg.f)) + (reg.por ? ' por ' + esc(reg.por) : '') : 'Sin registro: no se puede calcular el % de coincidencia') + '</small></div>' +
+         '<button type="button" class="btn ' + (reg ? 'sec' : '') + '" id="joRegRostro" style="padding:10px 12px;white-space:nowrap">📸 ' + (reg ? 'Actualizar' : 'Registrar') + '</button></div>';
+    h += '<button class="btn sec cerrar" type="button" id="detCerrar">Cerrar</button>';
+    $('detHoja').innerHTML = h; $('det').style.display = 'flex'; $('detCerrar').onclick = () => $('det').style.display = 'none';
+    $('joRegRostro').onclick = () => registrarRostroJo(e.l, () => detalleJo(e, f));
+    e.m.forEach(m => fotoJ(m.fid).then(u => { const el = $('jf_' + m.id); if (el) el.outerHTML = '<img src="' + u + '" alt="Foto de la marca">'; })
+      .catch(x => { const el = $('jf_' + m.id); if (el) el.textContent = '⚠ ' + x.message; }));
+    if (reg && reg.fid) fotoJ(reg.fid).then(u => $('detHoja').querySelectorAll('.jfReg').forEach(el => el.outerHTML = '<img src="' + u + '" alt="Rostro registrado">'))
+      .catch(x => $('detHoja').querySelectorAll('.jfReg').forEach(el => el.textContent = '⚠ ' + x.message));
+  }
+
+  /* ---------- Registro del rostro de un lector (para el % de coincidencia) ---------- */
+  const FACE_CDN = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
+  let FACE_OK = null;
+  function cargarFaceSup(){
+    if (FACE_OK) return FACE_OK;
+    FACE_OK = new Promise((ok, mal) => { if (window.faceapi) return ok(); const sc = document.createElement('script'); sc.src = FACE_CDN + 'dist/face-api.js'; sc.onload = ok; sc.onerror = () => mal(new Error('No se pudo cargar el reconocimiento de rostro')); document.head.appendChild(sc); })
+      .then(() => Promise.all(['tinyFaceDetector', 'faceLandmark68TinyNet', 'faceRecognitionNet'].map(n => faceapi.nets[n].loadFromUri(FACE_CDN + 'model/'))))
+      .catch(e => { FACE_OK = null; throw e; });
+    return FACE_OK;
+  }
+  function registrarRostroJo(l, alTerminar){
+    const R = { fotos: [], desc: [], stream: null, cara: 'environment' };
+    const ya = JD.rostros && JD.rostros[l.c];
+    $('detHoja').innerHTML = '<h3>📸 ' + (ya ? 'Actualizar' : 'Registrar') + ' rostro</h3><div class="sub">' + esc(l.n) + ' · Código ' + esc(l.c) + ' · ' + esc(l.o) + '</div>' +
+      '<div class="sec" style="font-size:13.5px;line-height:1.5;margin-bottom:10px">✔️ De frente y con buena luz (no contra el sol)<br>✔️ Sin gorra, casco ni lentes oscuros<br>✔️ Solo el lector en la foto<br>✔️ Toma <b>3 fotos</b> moviendo un poco la cara</div>' +
+      '<div class="rCam"><video id="rVid" playsinline muted autoplay></video><div class="rGuia"></div></div>' +
+      '<p id="rEst" style="text-align:center;font-weight:700;color:var(--t2);margin:8px 0">⏳ Preparando cámara y reconocimiento…</p>' +
+      '<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn" type="button" id="rTomar" disabled>📸 Tomar foto (0/3)</button><button class="btn sec" type="button" id="rGirar" title="Cambiar cámara">🔄</button></div>' +
+      '<div class="rMinis" id="rMinis"></div>' +
+      '<button class="btn" type="button" id="rGuardar" style="width:100%;margin-top:10px;background:#1FA855" disabled>💾 Guardar registro</button>' +
+      '<p style="font-size:11.5px;color:var(--t2);margin:8px 2px 0">Las fotos y la huella del rostro se guardan en la pestaña ROSTROS del libro "Jornadas COMSEGSA". Informa al lector para qué se usan.</p>' +
+      '<button class="btn sec cerrar" type="button" id="detCerrar">Cancelar</button>';
+    $('det').style.display = 'flex'; $('detHoja').scrollTop = 0;
+    const est = (t, c) => { $('rEst').textContent = t; $('rEst').style.color = c || 'var(--t2)'; };
+    const parar = () => { if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; };
+    const cerrar = () => { parar(); $('det').style.display = 'none'; if (alTerminar) alTerminar(); };
+    $('detCerrar').onclick = () => { parar(); $('det').style.display = 'none'; };
+    const vigila = setInterval(() => { if ($('det').style.display === 'none' || !$('rVid')) { parar(); clearInterval(vigila); } }, 800);
+    async function abrir(){
+      parar();
+      try { R.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: R.cara, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); $('rVid').srcObject = R.stream; $('rVid').classList.toggle('esp', R.cara === 'user'); }
+      catch (e) { est('⚠ No se pudo abrir la cámara. Revisa el permiso de cámara del navegador.', '#B00000'); throw e; }
+    }
+    const minis = () => {
+      $('rMinis').innerHTML = R.fotos.map((u, i) => '<div><img src="' + u + '" alt="Foto ' + (i + 1) + '"><button type="button" data-i="' + i + '" aria-label="Quitar foto">✕</button></div>').join('');
+      $('rMinis').querySelectorAll('button').forEach(b => b.onclick = () => { R.fotos.splice(+b.dataset.i, 1); R.desc.splice(+b.dataset.i, 1); minis(); });
+      $('rTomar').textContent = '📸 Tomar foto (' + R.fotos.length + '/3)'; $('rTomar').disabled = R.fotos.length >= 3 || !R.stream;
+      $('rGuardar').disabled = !R.fotos.length;
+      $('rGuardar').textContent = R.fotos.length >= 3 ? '💾 Guardar registro' : R.fotos.length ? '💾 Guardar con ' + R.fotos.length + ' foto' + (R.fotos.length > 1 ? 's' : '') + ' (mejor 3)' : '💾 Guardar registro';
+    };
+    $('rGirar').onclick = () => { R.cara = R.cara === 'user' ? 'environment' : 'user'; abrir().then(minis).catch(() => {}); };
+    $('rTomar').onclick = async () => {
+      const v = $('rVid'); if (!v.videoWidth) return;
+      $('rTomar').disabled = true; est('⏳ Analizando la foto…');
+      const k = Math.min(1, 720 / v.videoWidth), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      const x = c.getContext('2d'); if (R.cara === 'user') { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, c.width, c.height); x.setTransform(1, 0, 0, 1, 0, 0);
+      try {
+        const op = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.5 });
+        const todas = await faceapi.detectAllFaces(c, op), grandes = todas.filter(d => d.box.width >= c.width * 0.12);
+        if (!grandes.length) { est('❌ No se detectó un rostro. Acércate y que haya buena luz.', '#B00000'); return minis(); }
+        if (grandes.length > 1) { est('❌ Hay ' + grandes.length + ' rostros. Debe salir solo el lector.', '#B00000'); return minis(); }
+        const r = await faceapi.detectSingleFace(c, op).withFaceLandmarks(true).withFaceDescriptor();
+        if (!r) { est('❌ No se pudo leer el rostro. Intenta de nuevo.', '#B00000'); return minis(); }
+        const d = Array.from(r.descriptor);
+        if (R.desc.length) { const dist = Math.min(...R.desc.map(z => faceapi.euclideanDistance(z, d))); if (dist > 0.6) { est('⚠️ Esta foto no parece de la misma persona que las anteriores. Repite la foto.', '#B00000'); return minis(); } }
+        R.desc.push(d); R.fotos.push(c.toDataURL('image/jpeg', 0.82));
+        est(R.fotos.length >= 3 ? '✅ Listo. Guarda el registro.' : '✅ Foto ' + R.fotos.length + ' correcta (' + Math.round(r.detection.score * 100) + '%). Toma la siguiente moviendo un poco la cara.', '#0B6B3D');
+      } catch (e) { est('⚠ ' + e.message, '#B00000'); }
+      minis();
+    };
+    $('rGuardar').onclick = () => {
+      $('rGuardar').disabled = true; $('rGuardar').textContent = '⏳ Guardando…';
+      api('registrarRostro', [PIN, l.c, { desc: R.desc, fotos: R.fotos, por: LS.get('sup_nombre', '') || zonaTxt() }], API_FORM).then(x => {
+        JD.rostros = JD.rostros || {}; JD.rostros[l.c] = { f: JD.hoy, fid: '', por: LS.get('sup_nombre', '') || zonaTxt() };
+        toast('✓ Rostro de ' + l.n.split(' ')[0] + ' ' + (x.actualizado ? 'actualizado' : 'registrado') + ' (' + x.n + ' foto' + (x.n > 1 ? 's' : '') + ')');
+        cargarJo(false, true); cerrar();
+      }).catch(e => { toast('⚠ ' + e.message, 6000); minis(); });
+    };
+    Promise.all([cargarFaceSup(), abrir()]).then(() => { est('🙂 Encuadra la cara del lector dentro del óvalo'); minis(); })
+      .catch(e => { if (!R.stream) return; est('⚠ ' + e.message, '#B00000'); });
+  }
+
+  /* ---------- Mapa ---------- */
+  function libsMapa(){
+    if (window.L && window.L.map) return Promise.resolve();
+    if (libsMapa.p) return libsMapa.p;
+    return (libsMapa.p = new Promise((ok, mal) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      s.onload = () => ok(); s.onerror = () => { libsMapa.p = null; mal(new Error('No se pudo cargar el mapa')); }; document.head.appendChild(s);
+    }));
+  }
+  document.querySelectorAll('#joCapas input').forEach(c => c.onchange = () => { JCAPAS[c.dataset.k] = c.checked; pintarMapaJo(); });
+  $('joMes').onchange = () => { JTODOMES = $('joMes').checked; pintarMapaJo(); };
+  async function datosExtra(tipo, ym){
+    const k = tipo + ym;
+    if (MAPA_EXTRA[k]) return MAPA_EXTRA[k];
+    if (tipo === 'pe' && PD && PD.mes === ym) return (MAPA_EXTRA[k] = PD.puntos);
+    if (tipo === 'mo' && MD && MD.mes === ym) return (MAPA_EXTRA[k] = MD.revisiones);
+    const d = await api(tipo === 'pe' ? 'puntos' : 'motos', [PIN, ym]);
+    if (tipo === 'mo') (d.revisiones || []).forEach(v => { Object.assign(v, evaluarMo(v)); v.corr = v.corr || []; v.hal.forEach(h => h.c = v.corr.find(c => c.lab === h.lab) || null); });
+    return (MAPA_EXTRA[k] = (tipo === 'pe' ? d.puntos : d.revisiones) || []);
+  }
+  async function pintarMapaJo(){
+    const f = JDIA || JD.hoy, r = $('fReg').value, o = $('fOf').value, okL = x => (!r || x.r === r) && (!o || x.o === o), enRango = x => JTODOMES ? x.f.slice(0, 7) === JD.mes : x.f === f;
+    $('joMapaInfo').textContent = '⏳ Cargando mapa…';
+    try { await libsMapa(); } catch (e) { $('joMapaInfo').textContent = '⚠ ' + e.message; return; }
+    if (!JMAPA) {
+      JMAPA = L.map('joMapa', { zoomControl: true }).setView([15.5, -90.3], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(JMAPA);
+      JMAPA._capa = L.layerGroup().addTo(JMAPA);
+      JMAPA.on('popupopen', ev => { const b = ev.popup.getElement().querySelector('[data-ver]'); if (b) b.onclick = () => verDesdeMapa(b.dataset.ver); });
+    }
+    setTimeout(() => JMAPA.invalidateSize(), 50);
+    const capa = JMAPA._capa; capa.clearLayers(); const pts = []; JMAPA._ref = {};
+    const pin = (g, color, html, ref) => { const mk = L.circleMarker(g, { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: .95 }).bindPopup(html + (ref ? '<br><button type="button" data-ver="' + ref + '" style="margin-top:6px;border:0;background:#0B2F8F;color:#fff;border-radius:7px;padding:5px 10px;font-weight:800">Ver detalle</button>' : '')); capa.addLayer(mk); pts.push(g); };
+    let n = { jor: 0, pe: 0, mo: 0 };
+    if (JCAPAS.jor) JD.marcas.filter(m => okL(m) && enRango(m) && m.g).forEach(m => {
+      const al = m.al.length, col = m.al.some(esFalso) ? '#E60000' : al ? '#D97A00' : m.tp === 'INICIO' ? '#1E9E55' : '#001F6E';
+      JMAPA._ref['j' + m.id] = m; n.jor++;
+      pin(m.g, col, '<b>' + esc(m.n) + '</b><br>' + (m.tp === 'INICIO' ? '▶️ Inicio' : '⏹️ Fin') + (m.tr > 1 ? ' (itin. ' + m.tr + ')' : '') + ' · ' + esc(fechaBonita(m.f)) + ' ' + esc(m.h) + '<br>' + esc(m.ot || m.o) + (m.ot && m.ot !== m.o ? ' (apoyo)' : '') + (m.it ? ' · Itin. ' + esc(m.it) : '') + (m.loc ? '<br>📍 ' + esc(m.loc) : '') + (m.co != null ? '<br>👤 Coincidencia ' + m.co + '%' : '') + (al ? '<br><span style="color:#B00000;font-weight:700">' + m.al.map(esc).join('<br>') + '</span>' : ''), 'j' + m.id);
+    });
+    try {
+      if (JCAPAS.pe) (await datosExtra('pe', JD.mes)).filter(p => okL(p) && enRango(p) && p.g).forEach(p => { JMAPA._ref['p' + p.id] = p; n.pe++;
+        pin(p.g, '#7C3AED', '<b>🤝 ' + esc(p.tema) + '</b><br>' + esc(fechaBonita(p.f)) + (p.hi ? ' ' + esc(p.hi) : '') + '<br>' + esc(p.o) + ' · ' + esc(p.sup) + '<br>' + p.n + ' asistentes', 'p' + p.id); });
+      if (JCAPAS.mo) (await datosExtra('mo', JD.mes)).filter(v => okL(v) && enRango(v) && v.g).forEach(v => { JMAPA._ref['m' + v.id] = v; n.mo++;
+        pin(v.g, '#0E7490', '<b>🛞 ' + esc(v.le) + '</b><br>Revisión de moto · ' + esc(fechaBonita(v.f)) + '<br>' + esc(v.o) + ' · ' + esc(MO_NIV[v.niv].t), 'm' + v.id); });
+    } catch (e) { toast('⚠ ' + e.message, 5000); }
+    if (pts.length) JMAPA.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    $('joMapaInfo').textContent = (JTODOMES ? nomMes(JD.mes) : fechaBonita(f)) + ' · ' + [JCAPAS.jor ? n.jor + ' marcas de jornada' : '', JCAPAS.pe ? n.pe + ' puntos de encuentro' : '', JCAPAS.mo ? n.mo + ' revisiones de moto' : ''].filter(Boolean).join(' · ') + (pts.length ? '' : ' · sin puntos con GPS');
+  }
+  function verDesdeMapa(ref){
+    const x = JMAPA._ref[ref]; if (!x) return;
+    if (ref[0] === 'p') return detallePunto(x);
+    if (ref[0] === 'm') { const prev = MD; if (!MD || MD.mes !== JD.mes) MD = { mes: JD.mes, revisiones: MAPA_EXTRA['mo' + JD.mes], ult: {}, hoy: JD.hoy, lectores: [] }; detalleMoto(x); MD = prev; return; }
+    const e = joDia(x.f, true).find(z => z.l.c === x.c); if (e) detalleJo(e, x.f);
+  }
+
+  /* ---------- PDF y mensaje de resumen (botón 📄 PDF) ---------- */
+  function textoPdfJo(){
+    const f = JDIA || JD.hoy, E = joDia(f), L = E.filter(e => !e.l.fuera), ni = L.filter(e => e.ini).length;
+    return ['*Jornada de Labores · ' + zonaTxt() + '*\nFecha: *' + fechaBonita(f) + '*',
+      '▶️ Iniciaron: *' + ni + '/' + L.length + '*\n⏹️ Finalizaron: *' + L.filter(e => e.fin).length + '*\n⏳ Sin marca de inicio: *' + (L.length - ni) + '*',
+      '🚨 Posible falsificación (sin rostro): *' + E.filter(e => e.falso).length + '*\n⚠️ Otras alertas: *' + E.filter(e => e.al.length && !e.falso).length + '*\n🕗 Inicio tardío (después de ' + JOR_INICIO_TARDE + '): *' + E.filter(e => e.tarde).length + '*',
+      'Adjunto el detalle en PDF.', 'A tus comentarios,', '*Supervisión COMSEGSA*'].join('\n\n');
+  }
+  function armarPdfJo(incluirSin){
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, M = 12, AZUL = [0, 31, 110], ROJO = [230, 0, 0], VERDE = [30, 158, 85], NAR = [217, 122, 0], GRIS = [106, 116, 144];
+    const f = JDIA || JD.hoy, E = joDia(f), L = E.filter(e => !e.l.fuera), ni = L.filter(e => e.ini).length, pc = L.length ? Math.round(ni * 100 / L.length) : 0;
+    const ahora = new Date(), hora = ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
+    doc.setFillColor(...AZUL); doc.rect(0, 0, W, 28, 'F');
+    try { doc.setFillColor(255, 255, 255); doc.roundedRect(M, 5, 18, 18, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 16, 16); } catch (e) {}
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text('Jornada de Labores · Inicio y fin', M + 23, 12);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(zonaTxt() + '   ·   Fecha: ' + fechaBonita(f) + '   ·   Generado: ' + fechaBonita(hoyISO()) + ' ' + hora, M + 23, 19, { maxWidth: W - M - 25 });
+    doc.setFillColor(...ROJO); doc.rect(0, 28, W, 1.2, 'F');
+    const kp = [['Iniciaron', ni + '/' + L.length, pc >= 90 ? VERDE : pc >= 60 ? NAR : ROJO], ['Finalizaron', String(L.filter(e => e.fin).length), AZUL], ['Sin marca de inicio', String(L.length - ni), ROJO],
+                ['Posible falsificación', String(E.filter(e => e.falso).length), ROJO], ['Otras alertas', String(E.filter(e => e.al.length && !e.falso).length), NAR]];
+    const bw = (W - 2 * M - 4 * 3) / 5; let y = 34;
+    kp.forEach((k, i) => { const x = M + i * (bw + 3);
+      doc.setDrawColor(213, 219, 231); doc.setFillColor(247, 249, 252); doc.roundedRect(x, y, bw, 18, 2, 2, 'FD');
+      doc.setTextColor(...k[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(k[1], x + bw / 2, y + 9, { align: 'center' });
+      doc.setTextColor(...GRIS); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text(k[0], x + bw / 2, y + 14.5, { align: 'center' }); });
+    y += 26;
+    const estilo = { theme: 'grid', margin: { left: M, right: M }, styles: { fontSize: 8.2, cellPadding: 1.7, lineColor: [221, 226, 236], lineWidth: 0.2, textColor: [26, 34, 56] },
+                     headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247, 249, 252] } };
+    const titulo = s => { if (y > 262) { doc.addPage(); y = 15; } doc.setTextColor(...AZUL); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.text(s, M, y); y += 3; };
+    const tabla = (head, body, extra) => { doc.autoTable(Object.assign({}, estilo, { startY: y, head: [head], body }, extra || {})); y = doc.lastAutoTable.finalY + 9; };
+    const ofs = {};
+    L.forEach(e => { const x = ofs[e.l.o] || (ofs[e.l.o] = { o: e.l.o, r: e.l.r, t: 0, i: 0, fi: 0, f: 0, a: 0 }); x.t++; if (e.ini) x.i++; if (e.fin) x.fi++; if (e.falso) x.f++; else if (e.al.length) x.a++; });
+    titulo('Cumplimiento por oficina');
+    tabla(['Región', 'Oficina', 'Lectores', 'Iniciaron', 'Finalizaron', 'Sin marca', '% iniciaron', 'Falsificación', 'Otras alertas'],
+      Object.values(ofs).sort((a, b) => (a.r || '').localeCompare(b.r || '') || a.o.localeCompare(b.o)).map(x => [x.r, x.o, x.t, x.i, x.fi, x.t - x.i, Math.round(x.i * 100 / x.t) + '%', x.f || '', x.a || '']),
+      { columnStyles: { 2: { halign: 'center' }, 3: { halign: 'center', textColor: VERDE, fontStyle: 'bold' }, 4: { halign: 'center' }, 5: { halign: 'center', textColor: ROJO }, 6: { halign: 'center', fontStyle: 'bold' }, 7: { halign: 'center', textColor: ROJO, fontStyle: 'bold' }, 8: { halign: 'center', textColor: NAR } } });
+    const AL = E.filter(e => e.al.length || e.tarde).sort((a, b) => (b.falso - a.falso) || a.l.o.localeCompare(b.l.o));
+    titulo('Alertas del día (' + AL.length + ')');
+    if (AL.length) tabla(['Código', 'Lector', 'Oficina', 'Inicio', 'Fin', 'Alertas'], AL.map(e => [e.l.c, e.l.n, e.l.o, e.ini ? e.ini.h : '—', e.fin ? e.fin.h : '—',
+        [].concat(e.tarde ? ['INICIO TARDÍO (después de ' + JOR_INICIO_TARDE + ')'] : [], ...e.m.map(m => m.al.map(a => (m.tp === 'INICIO' ? 'Inicio' : 'Fin') + (m.tr > 1 ? ' ' + m.tr : '') + ' ' + m.h + ': ' + a))).join('\n')]),
+      { styles: Object.assign({}, estilo.styles, { fontSize: 7.6 }), columnStyles: { 0: { halign: 'center', cellWidth: 13 }, 3: { halign: 'center', cellWidth: 13 }, 4: { halign: 'center', cellWidth: 13 }, 5: { textColor: [176, 0, 0], cellWidth: 72 } } });
+    else { doc.setTextColor(...VERDE); doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('Sin alertas en el día.', M, y + 3); y += 11; }
+    const MK = E.filter(e => e.ini).sort((a, b) => a.l.o.localeCompare(b.l.o) || a.ini.h.localeCompare(b.ini.h));
+    titulo('Marcas de jornada (' + MK.length + ')');
+    const locs = e => [...new Set(e.m.map(m => m.loc).filter(Boolean))].join(', ');
+    if (MK.length) tabla(['Código', 'Lector', 'Oficina', 'Itin.', 'Localidad', 'Inicio', 'Fin', 'Duración', 'Rostro', 'Coinc.', 'GPS'], MK.map(e => [e.l.c, e.l.n, e.l.o + (e.apoyo ? '\n(apoyo en ' + e.apoyo + ')' : e.l.apoyoDe ? '\n(de ' + e.l.apoyoDe + ')' : ''), e.tramos.map(t => t.ini.it).filter(Boolean).join(', ') + (e.tramos.length > 1 ? ' (' + e.tramos.length + ')' : ''), locs(e), e.ini.h, e.fin ? e.fin.h : (f < JD.hoy ? 'SIN FIN' : 'En jornada'), e.dur != null ? durTxt(e.dur) : '',
+        e.m.every(m => m.ro) ? 'Sí' : 'NO', e.coMin != null ? e.coMin + '%' : '—', e.m.every(m => m.g) ? 'Sí' : 'NO']),
+      { styles: Object.assign({}, estilo.styles, { fontSize: 7.6 }), columnStyles: { 0: { halign: 'center' }, 3: { halign: 'center' }, 5: { halign: 'center', fontStyle: 'bold' }, 6: { halign: 'center', fontStyle: 'bold' }, 7: { halign: 'center' }, 8: { halign: 'center' }, 9: { halign: 'center', fontStyle: 'bold' }, 10: { halign: 'center' } },
+        didParseCell: d => { if (d.section !== 'body') return; if ((d.column.index === 8 || d.column.index === 10) && d.cell.raw === 'NO') { d.cell.styles.textColor = ROJO; d.cell.styles.fontStyle = 'bold'; } if (d.column.index === 6 && d.cell.raw === 'SIN FIN') d.cell.styles.textColor = ROJO;
+          if (d.column.index === 9 && /%$/.test(d.cell.raw)) { const p = parseInt(d.cell.raw); d.cell.styles.textColor = p >= COINC_OK ? VERDE : p >= COINC_MIN ? NAR : ROJO; } } });
+    if (incluirSin) {
+      const S = L.filter(e => !e.ini).sort((a, b) => a.l.o.localeCompare(b.l.o) || a.l.n.localeCompare(b.l.n));
+      titulo('Lectores sin marca de inicio (' + S.length + ')');
+      if (S.length) tabla(['Código', 'Lector', 'Oficina', 'Región'], S.map(e => [e.l.c, e.l.n, e.l.o, e.l.r]), { columnStyles: { 0: { halign: 'center' } } });
+    }
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS); doc.setFont('helvetica', 'normal');
+      doc.text('COMSEGSA Lecturas · App de Supervisores · Jornada de Labores', M, 290); doc.text('Página ' + i + ' de ' + n, W - M, 290, { align: 'right' }); }
+    const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    return { blob: doc.output('blob'), nombre: 'Jornada_' + limpio(zonaTxt()) + '_' + f + '.pdf' };
+  }
+
+  /* ---------- Cumpleaños de hoy (pestaña Día) ---------- */
+  function pintarCumple(){
+    if (!DATOS) return;
+    const md = (DATOS.fecha || hoyISO()).slice(5), C = visibles().filter(l => l.b === md && !l.fuera);
+    $('diaCumple').classList.toggle('oculto', !C.length);
+    if (!C.length) return;
+    $('diaCumple').innerHTML = '<b>🎂 ' + (DATOS.hoy ? 'Hoy' : 'Ese día') + ' cumple' + (C.length > 1 ? 'n' : '') + ' años:</b>' + C.map(l => {
+      const msg = '🎂 ¡Feliz cumpleaños, ' + l.n.split(' ')[0] + '! De parte de toda la familia de COMSEGSA Lecturas te deseamos un día lleno de alegría y bendiciones. Gracias por tu esfuerzo y compromiso. 🎉\n\n*Supervisión COMSEGSA*';
+      return '<div class="cumpleFila"><span>' + esc(l.n) + ' <small>· ' + esc(l.o) + '</small></span>' + (l.t ? '<a target="_blank" rel="noopener" href="https://wa.me/' + (l.t.length === 8 ? '502' + l.t : l.t) + '?text=' + encodeURIComponent(msg) + '">💬 Felicitar</a>' : '') + '</div>';
+    }).join('');
+  }
 
   /* =========================================================
      REVISIÓN DE MOTOCICLETAS
