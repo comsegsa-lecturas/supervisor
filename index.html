@@ -445,9 +445,23 @@
     api('entrar', [pin]).then(r => {
       PIN = pin; LS.set('sup_pin', pin); EST = r.estructura; $('toast').style.display = 'none';
       $('pinBox').classList.add('oculto'); $('app').classList.remove('oculto'); $('salir').classList.remove('oculto');
-      armarFiltros(); prepErr(); prepAp(); prepPe(); prepMo(); prepJo(); prepSg(); cargar(false); cargarJo(false, true); ponModo(MODO);
+      armarFiltros(); prepErr(); prepAp(); prepPe(); prepMo(); prepJo(); prepSg(); cargar(false); cargarJo(false, true); ponModo(MODO); irDirecto();
     }).catch(e => { if (!silencioso) toast('⚠ '+e.message); $('pinBox').classList.remove('oculto'); })
       .finally(() => $('entrar').disabled = false);
+  }
+  /* Enlace directo desde la app Validación en Campo:
+     ?ir=mo&lector=832&sup=463   → abre una nueva revisión de moto con el lector y el auditor ya puestos
+     ?ir=pe&oficina=Tecpán&sup=463 → abre el registro de punto de encuentro con la oficina y el supervisor */
+  function irDirecto(){
+    const q = new URLSearchParams(location.search), ir = q.get('ir'); if (!ir) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    const poner = (id, v) => { const el = $(id); if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+    if (!PESTANAS[ir]) return;
+    ponModo(ir);
+    setTimeout(() => {
+      if (ir === 'mo') { nuevaRevision(null); setTimeout(() => { poner('moCodA', q.get('sup')); poner('moCodL', q.get('lector')); }, 150); }
+      else if (ir === 'pe') { $('peNuevo').click(); setTimeout(() => { poner('peCod', q.get('sup')); poner('peOf', q.get('oficina')); }, 150); }
+    }, 400);
   }
   $('entrar').onclick = () => { const p = $('pin').value.trim(); if (!p) return toast('Escribe el PIN'); entrar(p); };
   $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
