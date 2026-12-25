@@ -458,10 +458,16 @@
     const poner = (id, v) => { const el = $(id); if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
     if (!PESTANAS[ir]) return;
     ponModo(ir);
-    setTimeout(() => {
-      if (ir === 'mo') { nuevaRevision(null); setTimeout(() => { poner('moCodA', q.get('sup')); poner('moCodL', q.get('lector')); }, 150); }
-      else if (ir === 'pe') { $('peNuevo').click(); setTimeout(() => { poner('peCod', q.get('sup')); poner('peOf', q.get('oficina')); }, 150); }
-    }, 400);
+    // Espera a que terminen de cargar los datos de la pestaña (hasta 40 segundos) y luego abre el formulario
+    const listo = () => ir === 'mo' ? !!MD : ir === 'pe' ? !!PD : true;
+    let t = 0; toast('⏳ Preparando el formulario…');
+    const esperar = setInterval(() => {
+      t += 250; if (!listo() && t < 40000) return; clearInterval(esperar);
+      if (!listo()) return toast('⚠ No terminaron de cargar los datos. Toca Actualizar y luego el botón rojo.');
+      $('toast').style.display = 'none';
+      if (ir === 'mo') { nuevaRevision(null); setTimeout(() => { poner('moCodA', q.get('sup')); poner('moCodL', q.get('lector')); }, 200); }
+      else if (ir === 'pe') { $('peNuevo').click(); setTimeout(() => { poner('peCod', q.get('sup')); poner('peOf', q.get('oficina')); }, 200); }
+    }, 250);
   }
   $('entrar').onclick = () => { const p = $('pin').value.trim(); if (!p) return toast('Escribe el PIN'); entrar(p); };
   $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
