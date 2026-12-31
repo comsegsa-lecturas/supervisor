@@ -50,10 +50,19 @@
   .btn.rojo{background:var(--rojo)}
   .act{font-size:12px;color:var(--t2);margin-top:8px;text-align:right}
   /* PIN */
+  body.tablero main{max-width:1180px}
+  body.tablero .modos, body.tablero #instalar, body.tablero #peNuevo, body.tablero #moNuevo, body.tablero #joRegRostro{display:none!important}
+  body.tablero #det{align-items:center}
+  body.tablero #det .hoja{max-width:900px;border-radius:18px}
   #pinBox{max-width:380px;margin:40px auto;text-align:center}
   #pinBox h2{color:var(--azul);margin:6px 0}
   #pinBox input{text-align:center;font-size:26px;letter-spacing:.4em;margin:14px 0}
   #pinBox .btn{width:100%;padding:15px;font-size:17px}
+  #pinBox input::placeholder{letter-spacing:normal;font-size:16px}
+  .tipoAcc{display:flex;gap:8px;margin:14px 0 0}.tipoAcc button{flex:1;padding:10px;border:1.5px solid #D5DBE8;background:#fff;border-radius:10px;font:inherit;font-weight:700;color:var(--t2);cursor:pointer}
+  .tipoAcc button.on{border-color:var(--azul);background:#E8EDFB;color:var(--azul)}
+  #quien{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#E8EDFB;color:var(--azul);border-radius:12px;padding:9px 14px;margin:0 0 12px;font-size:13.5px}
+  #quien b{font-size:14.5px}#quien .alc{color:var(--t2)}
   /* Resumen */
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
   .kpi{background:#fff;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08);border:2px solid transparent;cursor:pointer}
@@ -153,13 +162,17 @@
 <main>
   <div id="pinBox" class="card">
     <div style="font-size:42px">🔒</div>
-    <h2>Acceso de supervisores</h2>
-    <p style="color:var(--t2);font-size:14px;margin:0">Escribe el PIN para ver el cumplimiento de tus lectores.</p>
-    <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <h2>Acceso de supervisores y coordinadores</h2>
+    <p style="color:var(--t2);font-size:14px;margin:0">Cada uno entra con su propia clave (la misma del Cronograma de Supervisores).</p>
+    <div class="tipoAcc"><button type="button" id="accSup" class="on">👷 Supervisor</button><button type="button" id="accCoo">🧭 Coordinador</button></div>
+    <input id="cod" type="text" inputmode="numeric" maxlength="12" autocomplete="username" placeholder="Tu código de supervisor" style="letter-spacing:normal;font-size:20px;margin:10px 0 0">
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="PIN">
+    <p id="accNota" style="color:var(--t2);font-size:12.5px;margin:-4px 0 12px">Solo verás las oficinas que tienes a cargo.</p>
     <button class="btn" id="entrar" type="button">Entrar</button>
   </div>
 
   <div id="app" class="oculto">
+    <div id="quien" class="oculto"></div>
     <div id="instalar"><img src="icon-192.png" alt=""><div><b>Instala la app</b><br>Tendrás el control diario en tu pantalla de inicio.</div><button type="button" id="btnInstalar">Instalar</button></div>
     <div class="modos"><button type="button" id="mDia" class="on">🏍️ Check List y ASST</button><button type="button" id="mForm">🎓 Formaciones</button><button type="button" id="mErr">📲 Errores de lectura</button><button type="button" id="mAp">☀️ Autoproductores</button><button type="button" id="mPe">🤝 Puntos de encuentro</button><button type="button" id="mMo">🛞 Revisión de motos</button><button type="button" id="mSg">🧪 Alcohol y caminatas</button><button type="button" id="mJo" style="position:relative">⏱️ Jornada<span class="tbadge oculto" id="joBadge"></span></button></div>
 
@@ -431,22 +444,31 @@
   }
   function toast(t, ms){ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none', ms||3500); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  const LS = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+  /* Modo TABLERO (para el portal de Seguimientos y Estrategia Operativa):
+     ?tablero=pe | mo | form | jo  → muestra solo esa pestaña, en pantalla ancha y sin botones de registro */
+  const TAB = ({ pe: 'pe', puntos: 'pe', mo: 'mo', motos: 'mo', form: 'form', formaciones: 'form', jo: 'jo', jornada: 'jo' })[new URLSearchParams(location.search).get('tablero') || ''] || '';
+  const LS_PROPIAS = ['sup_modo', 'sup_reg', 'sup_of'];   // en modo tablero no se usan los filtros guardados del supervisor
+  const LS = { get(k,d){ if (TAB && LS_PROPIAS.includes(k)) return d; try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ if (TAB && LS_PROPIAS.includes(k)) return; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+  if (TAB) { document.body.classList.add('tablero'); const h = document.querySelector('header h1'); if (h && h.firstChild) h.firstChild.nodeValue = 'Seguimientos';
+    document.title = ({ pe: 'Puntos de Encuentro', mo: 'Revisión de Motos', form: 'Formaciones', jo: 'Inicio de Jornada' })[TAB] + ' · Seguimientos COMSEGSA'; }
   const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
   const fechaBonita = f => { const [y,m,d] = f.split('-'); return d+'/'+m+'/'+y; };
   const iniciales = n => n.split(' ').filter(Boolean).slice(0,2).map(p => p[0]).join('').toUpperCase();
   const corto = n => { const p = n.split(' ').filter(Boolean); return p.length > 2 ? p[0]+' '+p[p.length >= 4 ? 2 : 1] : n; };
 
-  let PIN = LS.get('sup_pin', ''), EST = null, DATOS = null, FILTRO = 'pendientes';
+  let PIN = LS.get('sup_pin', ''), EST = null, DATOS = null, FILTRO = 'pendientes', USUARIO = null;
 
   /* ---------- Entrar ---------- */
   function entrar(pin, silencioso){
     $('entrar').disabled = true;
     api('entrar', [pin]).then(r => {
-      PIN = pin; LS.set('sup_pin', pin); EST = r.estructura; $('toast').style.display = 'none';
+      PIN = pin; LS.set('sup_pin', pin); EST = r.estructura; USUARIO = r.usuario || null; $('toast').style.display = 'none';
+      if (USUARIO) { const q = $('quien'); q.classList.remove('oculto');
+        q.innerHTML = '👤 <b>' + esc(USUARIO.n) + '</b> · ' + esc(USUARIO.tipo) + '<span class="alc">' + (USUARIO.todo ? 'Ve todas las regiones' : USUARIO.tipo === 'Supervisor' ? 'Oficinas: ' + esc(USUARIO.ofs.join(', ')) : 'Región: ' + esc(USUARIO.regs.join(', '))) + '</span>';
+        if (USUARIO.tipo === 'Supervisor' && USUARIO.c) { const a = LS.get('pe_sup', {}); if (a.c !== USUARIO.c) LS.set('pe_sup', { c: USUARIO.c, n: USUARIO.n, o: USUARIO.ofs[0] || '' }); } }
       $('pinBox').classList.add('oculto'); $('app').classList.remove('oculto'); $('salir').classList.remove('oculto');
-      armarFiltros(); prepErr(); prepAp(); prepPe(); prepMo(); prepJo(); prepSg(); cargar(false); cargarJo(false, true); ponModo(MODO); irDirecto();
-    }).catch(e => { if (!silencioso) toast('⚠ '+e.message); $('pinBox').classList.remove('oculto'); })
+      armarFiltros(); prepErr(); prepAp(); prepPe(); prepMo(); prepJo(); prepSg(); if (!TAB) { cargar(false); cargarJo(false, true); } ponModo(MODO); if (!TAB) irDirecto();
+    }).catch(e => { if (/PIN/.test(e.message)) { LS.set('sup_pin', ''); PIN = ''; } if (!silencioso) toast('⚠ '+e.message); $('pinBox').classList.remove('oculto'); })
       .finally(() => $('entrar').disabled = false);
   }
   /* Enlace directo desde la app Validación en Campo:
@@ -469,9 +491,19 @@
       else if (ir === 'pe') { $('peNuevo').click(); setTimeout(() => { poner('peCod', q.get('sup')); poner('peOf', q.get('oficina')); }, 200); }
     }, 250);
   }
-  $('entrar').onclick = () => { const p = $('pin').value.trim(); if (!p) return toast('Escribe el PIN'); entrar(p); };
+  let ACC = LS.get('sup_acc', 'sup');
+  function ponAcc(t){ ACC = t; LS.set('sup_acc', t); $('accSup').classList.toggle('on', t === 'sup'); $('accCoo').classList.toggle('on', t === 'coo');
+    $('cod').classList.toggle('oculto', t !== 'sup'); $('accNota').textContent = t === 'sup' ? 'Solo verás las oficinas que tienes a cargo.' : 'Verás la región a tu cargo.'; }
+  $('accSup').onclick = () => ponAcc('sup'); $('accCoo').onclick = () => ponAcc('coo'); ponAcc(ACC);
+  $('cod').value = LS.get('sup_cod', '');
+  $('cod').addEventListener('keydown', e => { if (e.key === 'Enter') $('pin').focus(); });
+  $('entrar').onclick = () => { const p = $('pin').value.trim(), c = $('cod').value.trim();
+    if (ACC === 'sup' && !c) return toast('Escribe tu código de supervisor');
+    if (!p) return toast('Escribe el PIN');
+    if (ACC === 'sup') LS.set('sup_cod', c);
+    entrar(ACC === 'sup' ? c + '*' + p : p); };
   $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
-  $('salir').onclick = () => { LS.set('sup_pin', ''); PIN = ''; location.reload(); };
+  $('salir').onclick = () => { LS.set('sup_pin', ''); LS.set('sup_reg', ''); LS.set('sup_of', ''); PIN = ''; location.reload(); };
 
   /* ---------- Filtros ---------- */
   function armarFiltros(){
@@ -814,13 +846,14 @@
      ========================================================= */
   const API_FORM = 'https://script.google.com/macros/s/AKfycbwjhocuP_YLLX-3VGNueOsaKJdn46xpsZ0utTOroYrEFQ3AgAXvVzrHIV8mr4gHina0nw/exec';
   const URL_PORTAL = 'https://comsegsa-lecturas.github.io/lectores/';
-  let MODO = LS.get('sup_modo', 'dia'), FD = null, FFILTRO = 'pendientes';
+  let MODO = TAB || LS.get('sup_modo', 'dia'), FD = null, FFILTRO = 'pendientes';
 
   /* Segunda línea del encabezado según la pestaña (si se agrega otra pestaña, poner aquí su texto) */
   const SUBTITULOS = { dia: 'Check List y ASST del día', form: 'Seguimiento de Formaciones', err: 'Reportes de Error de Lectura', ap: 'Ingreso de Fotos de Autoproductores', pe: 'Puntos de Encuentro', mo: 'Revisión de Motocicletas', jo: 'Jornada de Labores', sg: 'Pruebas de Alcohol y Caminatas' };
   /* Cada pestaña: [botón, sección, filtro propio] */
   const PESTANAS = { dia: ['mDia','modoDia','wrapFecha'], form: ['mForm','modoForm','wrapFSel'], err: ['mErr','modoErr','wrapErr'], ap: ['mAp','modoAp','wrapAp'], pe: ['mPe','modoPe','wrapPe'], mo: ['mMo','modoMo','wrapMo'], jo: ['mJo','modoJo','wrapJo'], sg: ['mSg','modoSg','wrapSg'] };
   function ponModo(m){
+    if (TAB) m = TAB;
     if (!PESTANAS[m]) m = 'dia';
     MODO = m; LS.set('sup_modo', m);
     $('subtitulo').textContent = SUBTITULOS[m] || '';
@@ -2468,6 +2501,7 @@
     return FACE_OK;
   }
   function registrarRostroJo(l, alTerminar){
+    if (TAB) return toast('El registro de rostro se hace desde la app de Supervisores.');
     const R = { fotos: [], desc: [], stream: null, cara: 'environment' };
     const ya = JD.rostros && JD.rostros[l.c];
     $('detHoja').innerHTML = '<h3>📸 ' + (ya ? 'Actualizar' : 'Registrar') + ' rostro</h3><div class="sub">' + esc(l.n) + ' · Código ' + esc(l.c) + ' · ' + esc(l.o) + '</div>' +
